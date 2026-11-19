@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="useState, actualizaciones inmutables, formularios controlados, useEffect y almacenamiento local." />
+    <title>React: Estado, formularios y efectos | Cuaderno Digital</title>
+    <meta name="author" content="@JonasCampos86" />
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a React</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de React: Estado, formularios y efectos">
+          <h2>Índice</h2>
+          <a href="#usestate-y-la-memoria-del-componente">1. useState y la memoria del componente</a>
+          <a href="#el-estado-es-una-instantanea">2. El estado es una instantánea</a>
+          <a href="#actualizacion-funcional">3. Actualización funcional</a>
+          <a href="#objetos-en-el-estado">4. Objetos en el estado</a>
+          <a href="#arrays-en-el-estado">5. Arrays en el estado</a>
+          <a href="#formularios-controlados">6. Formularios controlados</a>
+          <a href="#enviar-con-un-formulario-y-con-enter">7. Enviar con un formulario y con Enter</a>
+          <a href="#useeffect-sincronizacion-con-sistemas-externos">8. useEffect: sincronización con sistemas externos</a>
+          <a href="#valores-reactivos-y-dependencias">9. Valores reactivos y dependencias</a>
+          <a href="#limpieza-de-efectos-y-escuchadores">10. Limpieza de efectos y escuchadores</a>
+          <a href="#persistencia-con-localstorage">11. Persistencia con localStorage</a>
+          <a href="#reglas-esenciales-de-los-hooks">12. Reglas esenciales de los hooks</a>
+          <a href="#referencias-de-consulta">13. Referencias de consulta</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>React: Estado, formularios y efectos</h1>
+          <p>useState, actualizaciones inmutables, formularios controlados, useEffect y almacenamiento local.</p>
+        </header>
+<section class="lesson-section" id="usestate-y-la-memoria-del-componente">
+<h2>1. useState y la memoria del componente</h2>
+
+<p class="lesson-note lesson-note--explanation">useState permite conservar un valor entre renderizados y obtener una función para solicitar su actualización. Es un hook de React.</p>
+
+<p class="lesson-note lesson-note--example">Contador completo:</p>
+
+<pre class="code-block"><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+export default function Counter() {
+    const [count, setCount] = useState(0);
+
+    return (
+        &lt;div&gt;
+            &lt;p&gt;Contador: {count}&lt;/p&gt;
+            &lt;button onClick={() =&gt; setCount((value) =&gt; value + 1)}&gt;
+                Aumentar
+            &lt;/button&gt;
+        &lt;/div&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--key">count es el valor del estado para este renderizado. setCount solicita una actualización. El 0 es el valor inicial.</p>
+
+<p class="lesson-note lesson-note--explanation">La desestructuración del array pertenece a JavaScript. React es quien proporciona el valor conservado y la función actualizadora.</p>
+
+<p class="lesson-note lesson-note--warning">Una variable local ordinaria se vuelve a crear cuando se ejecuta el componente. Modificarla no solicita por sí mismo un nuevo renderizado.</p>
+
+<p class="lesson-note lesson-note--explanation">Cada instancia del componente conserva su propio estado. Dos contadores no comparten el valor simplemente porque utilicen la misma función Counter.</p>
+
+</section>
+
+<section class="lesson-section" id="el-estado-es-una-instantanea">
+<h2>2. El estado es una instantánea</h2>
+
+<p class="lesson-note lesson-note--explanation">Cada ejecución del componente recibe el estado de ese renderizado. Llamar a setCount no cambia inmediatamente la variable count que ya está utilizando el manejador.</p>
+
+<p class="lesson-note lesson-note--example">Lectura dentro de un mismo manejador:</p>
+
+<pre class="code-block"><code class="language-jsx">const handleClick = () =&gt; {
+    setCount(count + 1);
+    console.log(count);
+};</code></pre>
+
+<p class="lesson-note lesson-note--example">Si count vale 0, el mensaje muestra 0. La actualización solicita que un siguiente renderizado utilice el nuevo estado.</p>
+
+<p class="lesson-note lesson-note--warning">No debe resolverse este comportamiento con una espera arbitraria ni tratando setCount como una promesa.</p>
+
+</section>
+
+<section class="lesson-section" id="actualizacion-funcional">
+<h2>3. Actualización funcional</h2>
+
+<p class="lesson-note lesson-note--explanation">Si el siguiente estado depende del anterior, puede proporcionarse una función que reciba el valor pendiente y calcule el nuevo.</p>
+
+<p class="lesson-note lesson-note--example">Dos actualizaciones con el valor capturado:</p>
+
+<pre class="code-block"><code class="language-jsx">const handleClick = () =&gt; {
+    setCount(count + 1);
+    setCount(count + 1);
+};</code></pre>
+
+<p class="lesson-note lesson-note--example">Partiendo de 0, ambas instrucciones solicitan establecer 1. El resultado es 1.</p>
+
+<p class="lesson-note lesson-note--example">Dos actualizaciones funcionales:</p>
+
+<pre class="code-block"><code class="language-jsx">const handleClick = () =&gt; {
+    setCount((previousCount) =&gt; previousCount + 1);
+    setCount((previousCount) =&gt; previousCount + 1);
+};</code></pre>
+
+<p class="lesson-note lesson-note--example">Partiendo de 0, la primera función calcula 1 y la segunda calcula 2 a partir del resultado anterior. El resultado es 2.</p>
+
+<p class="lesson-note lesson-note--key">React puede agrupar actualizaciones antes de renderizar. La función actualizadora permite encadenar cálculos sobre el estado pendiente.</p>
+
+<p class="lesson-note lesson-note--warning">La función actualizadora debe ser pura: calcular y devolver el estado, sin realizar peticiones, escribir en almacenamiento ni ejecutar otros efectos secundarios.</p>
+
+</section>
+
+<section class="lesson-section" id="objetos-en-el-estado">
+<h2>4. Objetos en el estado</h2>
+
+<p class="lesson-note lesson-note--explanation">El estado puede ser un objeto con varios datos relacionados. Al actualizarlo, useState sustituye el valor completo; no mezcla automáticamente sus propiedades.</p>
+
+<p class="lesson-note lesson-note--example">Estado de un formulario:</p>
+
+<pre class="code-block"><code class="language-jsx">const [formState, setFormState] = useState({
+    text: &quot;&quot;,
+    error: &quot;&quot;,
+    loading: false,
+});
+
+const stopLoading = () =&gt; {
+    setFormState((previousState) =&gt; ({
+        ...previousState,
+        loading: false,
+    }));
+};</code></pre>
+
+<p class="lesson-note lesson-note--key">El operador spread copia las propiedades del objeto. La propiedad escrita después prevalece si tiene el mismo nombre.</p>
+
+<p class="lesson-note lesson-note--key">Los paréntesis de ({ ... }) permiten devolver directamente un objeto desde una función flecha.</p>
+
+<p class="lesson-note lesson-note--warning">La copia con spread es superficial. Si hay objetos anidados, también hay que copiar los niveles que se modifican.</p>
+
+<p class="lesson-note lesson-note--warning">No debe hacerse formState.loading = false para actualizar la interfaz. Eso modifica el objeto existente y evita expresar correctamente el cambio a React.</p>
+
+</section>
+
+<section class="lesson-section" id="arrays-en-el-estado">
+<h2>5. Arrays en el estado</h2>
+
+<p class="lesson-note lesson-note--explanation">Los arrays se actualizan creando un nuevo array. Para añadir puede utilizarse spread; para eliminar, filter; para transformar elementos, map.</p>
+
+<p class="lesson-note lesson-note--example">Añadir una tarea:</p>
+
+<pre class="code-block"><code class="language-jsx">const newTask = {
+    id: crypto.randomUUID(),
+    text: newTodo,
+    completed: false,
+};
+
+setTodos((previousTodos) =&gt; [...previousTodos, newTask]);</code></pre>
+
+<p class="lesson-note lesson-note--key">crypto.randomUUID() es una API del navegador para obtener un identificador. Aquí se ejecuta al crear la tarea, no durante cada renderizado. Requiere un contexto seguro, como HTTPS o localhost.</p>
+
+<p class="lesson-note lesson-note--example">Transformar una tarea sin modificar el objeto anterior:</p>
+
+<pre class="code-block"><code class="language-jsx">setTodos((previousTodos) =&gt;
+    previousTodos.map((todo) =&gt;
+        todo.id === selectedId
+            ? { ...todo, completed: !todo.completed }
+            : todo
+    )
+);</code></pre>
+
+<p class="lesson-note lesson-note--key">selectedId representa el identificador de la tarea que se quiere modificar.</p>
+
+<p class="lesson-note lesson-note--warning">No deben utilizarse push o asignaciones directas sobre el array conservado en el estado. Hay que entregar a React el nuevo valor.</p>
+
+<p class="lesson-note lesson-note--warning">No se debe declarar const newTodo = { text: newTodo } cuando se pretendía leer otra variable newTodo externa. La nueva declaración oculta el nombre y se intenta leer antes de inicializarlo. Nombres como newTask y newTodo evitan esa confusión.</p>
+
+</section>
+
+<section class="lesson-section" id="formularios-controlados">
+<h2>6. Formularios controlados</h2>
+
+<p class="lesson-note lesson-note--explanation">Un campo controlado recibe su valor del estado y actualiza ese estado mediante un manejador de cambio. El estado es la fuente del valor mostrado.</p>
+
+<p class="lesson-note lesson-note--example">Campo controlado:</p>
+
+<pre class="code-block"><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+export default function GreetingForm() {
+    const [name, setName] = useState(&quot;&quot;);
+
+    return (
+        &lt;&gt;
+            &lt;label htmlFor=&quot;name&quot;&gt;Nombre&lt;/label&gt;
+            &lt;input
+                id=&quot;name&quot;
+                value={name}
+                onChange={(event) =&gt; setName(event.target.value)}
+            /&gt;
+            &lt;p&gt;Hola, {name || &quot;Invitado&quot;}&lt;/p&gt;
+        &lt;/&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--key">event.target.value contiene el valor del campo. El operador || es JavaScript y permite mostrar un texto alternativo cuando name es una cadena vacía.</p>
+
+<p class="lesson-note lesson-note--warning">Si se proporciona value pero no se actualiza el estado al escribir, el campo no reflejará la escritura como se espera. Para texto, conviene mantener siempre un valor de cadena.</p>
+
+</section>
+
+<section class="lesson-section" id="enviar-con-un-formulario-y-con-enter">
+<h2>7. Enviar con un formulario y con Enter</h2>
+
+<p class="lesson-note lesson-note--explanation">Un formulario reúne los campos y expresa una operación de envío. onSubmit permite gestionar esa operación tanto desde el botón como desde el envío con Enter en el campo.</p>
+
+<p class="lesson-note lesson-note--example">Formulario mínimo:</p>
+
+<pre class="code-block"><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+export default function TaskForm({ onAdd }) {
+    const [text, setText] = useState(&quot;&quot;);
+
+    const handleSubmit = (event) =&gt; {
+        event.preventDefault();
+        const cleanText = text.trim();
+
+        if (!cleanText) {
+            return;
+        }
+
+        onAdd(cleanText);
+        setText(&quot;&quot;);
+    };
+
+    return (
+        &lt;form onSubmit={handleSubmit}&gt;
+            &lt;label htmlFor=&quot;task&quot;&gt;Tarea&lt;/label&gt;
+            &lt;input
+                id=&quot;task&quot;
+                value={text}
+                onChange={(event) =&gt; setText(event.target.value)}
+            /&gt;
+            &lt;button type=&quot;submit&quot;&gt;Añadir&lt;/button&gt;
+        &lt;/form&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--key">El padre debe proporcionar una función onAdd que reciba el texto. trim elimina espacios de los extremos.</p>
+
+<p class="lesson-note lesson-note--warning">Para enviar este formulario no hace falta un escuchador global de Enter. Un escuchador sobre window podría actuar incluso cuando el foco está en otra parte de la página.</p>
+
+</section>
+
+<section class="lesson-section" id="useeffect-sincronizacion-con-sistemas-externos">
+<h2>8. useEffect: sincronización con sistemas externos</h2>
+
+<p class="lesson-note lesson-note--explanation">Un efecto permite sincronizar un componente con algo externo a React, como el título del documento, un escuchador global o una consulta HTTP.</p>
+
+<p class="lesson-note lesson-note--explanation">El efecto se ejecuta después de que React confirme una actualización. No debe suponerse que siempre ocurre después de que el navegador haya pintado.</p>
+
+<p class="lesson-note lesson-note--example">Sincronizar el título del documento:</p>
+
+<pre class="code-block"><code class="language-jsx">useEffect(() =&gt; {
+    document.title = `Tareas: ${todos.length}`;
+}, [todos]);</code></pre>
+
+<p class="lesson-note lesson-note--key">Este fragmento necesita importar useEffect y disponer del estado todos dentro del componente.</p>
+
+<p class="lesson-note lesson-note--explanation">Los eventos corresponden a acciones concretas del usuario. Los efectos responden a la necesidad de mantener una sincronización. Guardar un formulario pulsando su botón pertenece normalmente a su manejador de envío.</p>
+
+<p class="lesson-note lesson-note--warning">No hace falta un efecto para calcular valores que pueden obtenerse durante el renderizado, como la longitud de un array.</p>
+
+</section>
+
+<section class="lesson-section" id="valores-reactivos-y-dependencias">
+<h2>9. Valores reactivos y dependencias</h2>
+
+<p class="lesson-note lesson-note--key">Las props, el estado y las variables y funciones declaradas dentro del componente son valores reactivos: pueden cambiar entre renderizados.</p>
+
+<p class="lesson-note lesson-note--warning">«Reactivo» no significa que React observe cualquier variable JavaScript. Cambiar una variable ordinaria no solicita una actualización.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Forma</th><th scope="col">Comportamiento</th></tr></thead>
+<tbody>
+<tr><td>useEffect(fn)</td><td>Se ejecuta tras cada commit del componente.</td></tr>
+<tr><td>useEffect(fn, [])</td><td>Se prepara al montar; no depende de valores reactivos cambiantes.</td></tr>
+<tr><td>useEffect(fn, [value])</td><td>Se prepara al montar y vuelve a ejecutarse si value cambia según Object.is.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="lesson-note lesson-note--explanation">El array debe declarar las dependencias reactivas utilizadas por el efecto. No es una lista arbitraria de ocasiones en las que interesa ejecutarlo.</p>
+
+<p class="lesson-note lesson-note--warning">[] no significa «una vez para siempre». Un nuevo montaje vuelve a ejecutar el efecto y StrictMode puede realizar un ciclo adicional de preparación y limpieza en desarrollo.</p>
+
+<p class="lesson-note lesson-note--warning">Los objetos y las funciones creados dentro del componente tienen una identidad nueva en cada renderizado. Añadirlos sin revisar el diseño puede hacer que un efecto se repita continuamente.</p>
+
+<p class="lesson-note lesson-note--key">Una solución sencilla es definir dentro del efecto una función que solo utiliza ese efecto, o declarar fuera del componente una utilidad que no necesita props ni estado.</p>
+
+</section>
+
+<section class="lesson-section" id="limpieza-de-efectos-y-escuchadores">
+<h2>10. Limpieza de efectos y escuchadores</h2>
+
+<p class="lesson-note lesson-note--explanation">Un efecto puede devolver una función de limpieza. React la ejecuta antes de preparar otra vez ese efecto cuando cambian sus dependencias, y al desmontar el componente.</p>
+
+<p class="lesson-note lesson-note--example">Escuchador global para una tecla:</p>
+
+<pre class="code-block"><code class="language-jsx">useEffect(() =&gt; {
+    const handleKeyDown = (event) =&gt; {
+        if (event.key === &quot;Escape&quot;) {
+            console.log(&quot;Escape pulsado&quot;);
+        }
+    };
+
+    window.addEventListener(&quot;keydown&quot;, handleKeyDown);
+
+    return () =&gt; {
+        window.removeEventListener(&quot;keydown&quot;, handleKeyDown);
+    };
+}, []);</code></pre>
+
+<p class="lesson-note lesson-note--key">Se elimina exactamente la función que se registró. Una nueva función aparentemente igual sería otro objeto y no retiraría el escuchador anterior.</p>
+
+<p class="lesson-note lesson-note--warning">El escuchador no se elimina automáticamente al pulsar la tecla. La limpieza está vinculada al ciclo del efecto. Mientras está registrado puede responder a múltiples pulsaciones.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">La limpieza debe deshacer la sincronización iniciada por esa ejecución del efecto.</p>
+
+</section>
+
+<section class="lesson-section" id="persistencia-con-localstorage">
+<h2>11. Persistencia con localStorage</h2>
+
+<p class="lesson-note lesson-note--explanation">El estado de React vive en memoria. Al recargar la página, la aplicación comienza de nuevo. localStorage permite guardar cadenas en el navegador entre recargas.</p>
+
+<p class="lesson-note lesson-note--key">JSON.stringify convierte datos en texto JSON y JSON.parse reconstruye los datos a partir de ese texto.</p>
+
+<p class="lesson-note lesson-note--example">Operaciones básicas:</p>
+
+<pre class="code-block"><code class="language-js">localStorage.setItem(&quot;todos&quot;, JSON.stringify(todos));
+
+const storedText = localStorage.getItem(&quot;todos&quot;);
+const storedTodos = storedText ? JSON.parse(storedText) : [];</code></pre>
+
+<p class="lesson-note lesson-note--warning">JSON inválido puede provocar una excepción al analizarse. El acceso al almacenamiento también puede fallar.</p>
+
+<p class="lesson-note lesson-note--explanation">En una aplicación de navegador puede cargarse el valor mediante una función inicializadora de useState. Así se evita montar primero un array vacío y guardarlo antes de recuperar lo almacenado.</p>
+
+<p class="lesson-note lesson-note--example">Carga inicial y guardado, dentro de un componente:</p>
+
+<pre class="code-block"><code class="language-jsx">const [todos, setTodos] = useState(() =&gt; {
+    try {
+        const storedText = localStorage.getItem(&quot;todos&quot;);
+
+        if (!storedText) {
+            return [];
+        }
+
+        const parsed = JSON.parse(storedText);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.error(&quot;No se pudieron recuperar las tareas&quot;, error);
+        return [];
+    }
+});
+
+useEffect(() =&gt; {
+    try {
+        localStorage.setItem(&quot;todos&quot;, JSON.stringify(todos));
+    } catch (error) {
+        console.error(&quot;No se pudieron guardar las tareas&quot;, error);
+    }
+}, [todos]);</code></pre>
+
+<p class="lesson-note lesson-note--key">La función inicializadora devuelve el valor inicial; no es una función almacenada como estado. En StrictMode puede evaluarse más de una vez durante el desarrollo, por lo que no debe modificar el almacenamiento.</p>
+
+<p class="lesson-note lesson-note--warning">Este ejemplo comprueba que el dato sea un array, pero no valida la estructura de cada tarea. Tampoco recupera automáticamente datos corruptos: si la lectura falla, se utiliza una lista vacía que puede reemplazar lo anterior al guardarse.</p>
+
+<p class="lesson-note lesson-note--warning">localStorage pertenece al origen de la página, que incluye protocolo, dominio y puerto. localhost:3000 y localhost:5173 no comparten necesariamente el mismo almacenamiento.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">localStorage no es una base de datos compartida, una copia de seguridad ni una solución completa de funcionamiento sin conexión. No sincroniza automáticamente varios dispositivos.</p>
+
+</section>
+
+<section class="lesson-section" id="reglas-esenciales-de-los-hooks">
+<h2>12. Reglas esenciales de los hooks</h2>
+
+<ul>
+<li class="lesson-note lesson-note--key">Se llaman en el nivel superior de un componente o de otro hook.</li>
+<li class="lesson-note lesson-note--key">No se llaman dentro de bucles, condiciones o manejadores de eventos.</li>
+<li class="lesson-note lesson-note--key">Deben ejecutarse en un orden estable entre renderizados.</li>
+<li class="lesson-note lesson-note--key">Las funciones actualizadoras del estado sí pueden utilizarse dentro de manejadores.</li>
+</ul>
+
+<p class="lesson-note lesson-note--warning">useState se llama al ejecutar el componente. setState se llama cuando se quiere solicitar una actualización. No son la misma operación.</p>
+
+</section>
+
+<section class="lesson-section" id="referencias-de-consulta">
+<h2>13. Referencias de consulta</h2>
+
+<ul>
+<li class="lesson-note lesson-note--explanation"><a href="https://react.dev/learn/state-as-a-snapshot">Estado como instantánea</a>.</li>
+<li class="lesson-note lesson-note--explanation"><a href="https://react.dev/learn/queueing-a-series-of-state-updates">Cola de actualizaciones del estado</a>.</li>
+<li class="lesson-note lesson-note--explanation"><a href="https://react.dev/learn/synchronizing-with-effects">Sincronización con efectos</a>.</li>
+</ul>
+
+</section>
+
+<nav aria-label="Continuar el bloque React"><ul class="lesson-index">
+  <li class="lesson-index__item">
+    <a class="lesson-index__link" href="./fundamentos-componentes.html">
+      <strong>← Lección anterior</strong>
+      <span>Fundamentos y componentes</span>
+    </a>
+  </li>
+  <li class="lesson-index__item">
+    <a class="lesson-index__link" href="./estilos-herramientas.html">
+      <strong>Siguiente lección →</strong>
+      <span>Estilos y herramientas</span>
+    </a>
+  </li>
+</ul></nav>
+        <footer class="lesson-footer">Cuaderno Digital · React</footer>
+      </main>
+    </div>
+  </body>
+</html>

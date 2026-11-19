@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="React, Vite, JSX, propiedades, eventos, listas y renderizado." />
+    <title>React: Fundamentos y componentes | Cuaderno Digital</title>
+    <meta name="author" content="@JonasCampos86" />
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a React</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de React: Fundamentos y componentes">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#react-javascript-y-el-navegador">1. React, JavaScript y el navegador</a>
+          <a href="#inicio-de-una-aplicacion-con-vite">2. Inicio de una aplicación con Vite</a>
+          <a href="#componentes-funcionales">3. Componentes funcionales</a>
+          <a href="#jsx-descripcion-de-la-interfaz">4. JSX: descripción de la interfaz</a>
+          <a href="#propiedades-datos-que-recibe-un-componente">5. Propiedades: datos que recibe un componente</a>
+          <a href="#children-contenido-entre-etiquetas">6. children: contenido entre etiquetas</a>
+          <a href="#eventos">7. Eventos</a>
+          <a href="#listas-y-map">8. Listas y map</a>
+          <a href="#renderizado-condicional">9. Renderizado condicional</a>
+          <a href="#renderizado-montaje-y-actualizacion-del-dom">10. Renderizado, montaje y actualización del DOM</a>
+          <a href="#componentes-de-presentacion">11. Componentes de presentación</a>
+          <a href="#ideas-que-deben-quedar-diferenciadas">12. Ideas que deben quedar diferenciadas</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>React: Fundamentos y componentes</h1>
+          <p>React, Vite, JSX, propiedades, eventos, listas y renderizado.</p>
+        </header>
+<section class="lesson-section" id="introduccion">
+<h2>Introducción</h2>
+
+<p class="lesson-note lesson-note--explanation">React es una biblioteca de JavaScript para construir interfaces mediante componentes. El objetivo es describir qué debe mostrar la interfaz a partir de unos datos y permitir que React coordine sus actualizaciones.</p>
+
+<p class="lesson-note lesson-note--key">Ámbito: aplicaciones de navegador con componentes funcionales, JSX y la entrada moderna con createRoot. Los ejemplos están escritos en JavaScript; cuando un proyecto usa TypeScript con JSX, sus componentes suelen utilizar la extensión .tsx.</p>
+
+</section>
+
+<section class="lesson-section" id="react-javascript-y-el-navegador">
+<h2>1. React, JavaScript y el navegador</h2>
+
+<p class="lesson-note lesson-note--explanation">React no sustituye a JavaScript. Las funciones, los arrays, los objetos, las promesas, los módulos, los condicionales y los métodos como map siguen siendo JavaScript.</p>
+
+<p class="lesson-note lesson-note--explanation">Con manipulación directa del DOM solemos seleccionar elementos y ordenar cambios concretos. Con React describimos la interfaz que corresponde a los datos; React determina qué cambios aplicar al DOM que administra.</p>
+
+<p class="lesson-note lesson-note--example">Para mostrar una lista, JavaScript puede crear cada elemento con document.createElement y añadirlo al documento. En React, el componente devuelve una lista descrita mediante JSX.</p>
+
+<p class="lesson-note lesson-note--key">El navegador sigue ejecutando JavaScript, gestionando eventos, realizando peticiones HTTP, interpretando CSS y calculando la distribución y pintura de la página.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">React coordina la interfaz; el navegador la presenta.</p>
+
+<p class="lesson-note lesson-note--warning">No conviene modificar manualmente con innerHTML o remove los nodos que React está gestionando. El DOM podría dejar de coincidir con la descripción del componente.</p>
+
+</section>
+
+<section class="lesson-section" id="inicio-de-una-aplicacion-con-vite">
+<h2>2. Inicio de una aplicación con Vite</h2>
+
+<p class="lesson-note lesson-note--explanation">Vite proporciona el servidor de desarrollo y las herramientas de transformación y construcción del proyecto. No es React ni el backend de la aplicación.</p>
+
+<p class="lesson-note lesson-note--key">El recorrido básico es: index.html carga el módulo de entrada; ese módulo crea la raíz de React; la raíz renderiza App; App incorpora otros componentes.</p>
+
+<p class="lesson-note lesson-note--example">Parte relevante de index.html en un proyecto JavaScript:</p>
+
+<pre class="code-block"><code class="language-html">&lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;module&quot; src=&quot;/src/main.jsx&quot;&gt;&lt;/script&gt;</code></pre>
+
+<p class="lesson-note lesson-note--example">src/main.jsx:</p>
+
+<pre class="code-block"><code class="language-jsx">import { StrictMode } from &quot;react&quot;;
+import { createRoot } from &quot;react-dom/client&quot;;
+import App from &quot;./App&quot;;
+import &quot;./index.css&quot;;
+
+createRoot(document.getElementById(&quot;root&quot;)).render(
+    &lt;StrictMode&gt;
+        &lt;App /&gt;
+    &lt;/StrictMode&gt;
+);</code></pre>
+
+<p class="lesson-note lesson-note--explanation">createRoot conecta React con el contenedor del DOM. La llamada a render indica qué componente debe aparecer dentro de él.</p>
+
+<p class="lesson-note lesson-note--key">En un proyecto TypeScript, la entrada suele ser main.tsx y la referencia de index.html debe coincidir.</p>
+
+<p class="lesson-note lesson-note--warning">Un App correcto no basta si el módulo de entrada está vacío, la ruta de index.html es incorrecta o falta el contenedor root.</p>
+
+<p class="lesson-note lesson-note--explanation">StrictMode activa comprobaciones adicionales durante el desarrollo. Puede ejecutar de nuevo funciones de renderizado y ciclos de efectos para ayudar a detectar problemas; no duplica por sí mismo la interfaz de producción.</p>
+
+</section>
+
+<section class="lesson-section" id="componentes-funcionales">
+<h2>3. Componentes funcionales</h2>
+
+<p class="lesson-note lesson-note--explanation">Un componente funcional es una función que React utiliza para calcular una parte de la interfaz. Su nombre comienza por mayúscula para distinguirlo de las etiquetas del navegador.</p>
+
+<p class="lesson-note lesson-note--example">src/App.jsx:</p>
+
+<pre class="code-block"><code class="language-jsx">const App = () =&gt; {
+    return &lt;h1&gt;Mi primera interfaz&lt;/h1&gt;;
+};
+
+export default App;</code></pre>
+
+<p class="lesson-note lesson-note--key">export default permite importar el componente desde otro módulo. Es una característica de JavaScript.</p>
+
+<p class="lesson-note lesson-note--explanation">Un componente puede representar un botón, un formulario o una sección completa. Se extrae cuando la separación mejora la claridad o permite reutilizar una parte con una responsabilidad comprensible.</p>
+
+<p class="lesson-note lesson-note--warning">No es necesario convertir cada etiqueta en un componente distinto. Dividir sin un motivo puede hacer más difícil seguir el programa.</p>
+
+</section>
+
+<section class="lesson-section" id="jsx-descripcion-de-la-interfaz">
+<h2>4. JSX: descripción de la interfaz</h2>
+
+<p class="lesson-note lesson-note--explanation">JSX es una extensión de sintaxis que permite escribir estructuras parecidas a HTML dentro de JavaScript. Las herramientas del proyecto la transforman en código JavaScript que React puede utilizar.</p>
+
+<p class="lesson-note lesson-note--key">JSX no es una cadena de HTML ni una plantilla que el navegador interprete directamente.</p>
+
+<p class="lesson-note lesson-note--example">Expresiones de JavaScript dentro de JSX:</p>
+
+<pre class="code-block"><code class="language-jsx">const Greeting = () =&gt; {
+    const name = &quot;Ana&quot;;
+
+    return &lt;h1&gt;Hola, {name.toUpperCase()}&lt;/h1&gt;;
+};</code></pre>
+
+<p class="lesson-note lesson-note--key">Las llaves permiten insertar expresiones: valores, llamadas a funciones, operaciones, map o expresiones condicionales.</p>
+
+<p class="lesson-note lesson-note--warning">No se escribe una sentencia if directamente entre las llaves del JSX. Puede utilizarse antes del return o sustituirse por una expresión condicional.</p>
+
+<p class="lesson-note lesson-note--key">Las etiquetas deben cerrarse, incluso input o img. Para devolver varios elementos hermanos se utiliza un contenedor o un fragmento.</p>
+
+<p class="lesson-note lesson-note--example">Fragmento sin un elemento adicional en el DOM:</p>
+
+<pre class="code-block"><code class="language-jsx">return (
+    &lt;&gt;
+        &lt;h1&gt;Inicio&lt;/h1&gt;
+        &lt;p&gt;Bienvenido&lt;/p&gt;
+    &lt;/&gt;
+);</code></pre>
+
+<p class="lesson-note lesson-note--key">En JSX se utiliza className para las clases CSS y htmlFor para asociar una etiqueta label con un campo. Los eventos se escriben en camelCase, como onClick y onChange.</p>
+
+<p class="lesson-note lesson-note--warning">Las llaves dobles de style={{ color: &quot;red&quot; }} tienen dos funciones: las exteriores insertan una expresión; las interiores crean un objeto JavaScript.</p>
+
+</section>
+
+<section class="lesson-section" id="propiedades-datos-que-recibe-un-componente">
+<h2>5. Propiedades: datos que recibe un componente</h2>
+
+<p class="lesson-note lesson-note--explanation">Las propiedades o props permiten configurar un componente desde su padre. Pueden contener cadenas, números, arrays, objetos, funciones o contenido de React.</p>
+
+<p class="lesson-note lesson-note--example">Componente Title:</p>
+
+<pre class="code-block"><code class="language-jsx">const Title = ({ title }) =&gt; {
+    return &lt;h1&gt;{title}&lt;/h1&gt;;
+};
+
+export default Title;</code></pre>
+
+<p class="lesson-note lesson-note--example">Uso desde otro componente:</p>
+
+<pre class="code-block"><code class="language-jsx">&lt;Title title=&quot;Lista de deseos&quot; /&gt;</code></pre>
+
+<p class="lesson-note lesson-note--key">La desestructuración { title } pertenece a JavaScript. React proporciona el objeto de propiedades a la función.</p>
+
+<p class="lesson-note lesson-note--warning">El componente receptor no debe modificar sus props. Si necesita solicitar un cambio, puede ejecutar una función recibida del padre.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">Las props transportan información desde el padre hacia el hijo. Un callback permite que el hijo comunique una acción al padre.</p>
+
+</section>
+
+<section class="lesson-section" id="children-contenido-entre-etiquetas">
+<h2>6. children: contenido entre etiquetas</h2>
+
+<p class="lesson-note lesson-note--explanation">children es la propiedad que recibe el contenido colocado entre la apertura y el cierre de un componente.</p>
+
+<p class="lesson-note lesson-note--example">Botón reutilizable:</p>
+
+<pre class="code-block"><code class="language-jsx">const PrimaryButton = ({ onMyClick, children }) =&gt; {
+    return (
+        &lt;button type=&quot;button&quot; onClick={onMyClick}&gt;
+            {children}
+        &lt;/button&gt;
+    );
+};
+
+export default PrimaryButton;</code></pre>
+
+<p class="lesson-note lesson-note--example">Uso:</p>
+
+<pre class="code-block"><code class="language-jsx">&lt;PrimaryButton onMyClick={() =&gt; alert(&quot;Acción realizada&quot;)}&gt;
+    Mostrar mensaje
+&lt;/PrimaryButton&gt;</code></pre>
+
+<p class="lesson-note lesson-note--key">onMyClick es un nombre de propiedad elegido para este componente. onClick es la propiedad de evento que React reconoce en el botón del navegador.</p>
+
+</section>
+
+<section class="lesson-section" id="eventos">
+<h2>7. Eventos</h2>
+
+<p class="lesson-note lesson-note--explanation">Un manejador de evento es una función que se ejecuta cuando ocurre una interacción. Se entrega la función a la propiedad del evento.</p>
+
+<p class="lesson-note lesson-note--example">Entrega de una función:</p>
+
+<pre class="code-block"><code class="language-jsx">const handleClick = () =&gt; {
+    alert(&quot;Has pulsado el botón&quot;);
+};
+
+return &lt;button onClick={handleClick}&gt;Pulsar&lt;/button&gt;;</code></pre>
+
+<p class="lesson-note lesson-note--warning">onClick={handleClick()} ejecutaría la función al calcular el JSX y entregaría su resultado como manejador. No equivale a esperar al clic.</p>
+
+<p class="lesson-note lesson-note--example">Función intermedia cuando hacen falta argumentos:</p>
+
+<pre class="code-block"><code class="language-jsx">&lt;button onClick={() =&gt; selectItem(item.id)}&gt;
+    Seleccionar
+&lt;/button&gt;</code></pre>
+
+<p class="lesson-note lesson-note--key">event.preventDefault() impide la acción predeterminada del navegador cuando corresponde, por ejemplo la navegación asociada al envío tradicional de un formulario. No detiene por sí mismo la propagación del evento.</p>
+
+</section>
+
+<section class="lesson-section" id="listas-y-map">
+<h2>8. Listas y map</h2>
+
+<p class="lesson-note lesson-note--explanation">map transforma cada elemento de un array en otro valor. En JSX puede transformar los datos en elementos de interfaz.</p>
+
+<p class="lesson-note lesson-note--example">Lista con identificadores estables:</p>
+
+<pre class="code-block"><code class="language-jsx">const App = () =&gt; {
+    const items = [
+        { id: 1, text: &quot;React&quot; },
+        { id: 2, text: &quot;JavaScript&quot; },
+        { id: 3, text: &quot;Vue&quot; },
+    ];
+
+    return (
+        &lt;ul&gt;
+            {items.map((item) =&gt; (
+                &lt;li key={item.id}&gt;{item.text}&lt;/li&gt;
+            ))}
+        &lt;/ul&gt;
+    );
+};
+
+export default App;</code></pre>
+
+<p class="lesson-note lesson-note--key">map es JavaScript. El JSX describe los elementos. key ayuda a React a reconocer cada elemento entre renderizados.</p>
+
+<p class="lesson-note lesson-note--warning">Si la función de map utiliza un cuerpo con llaves, necesita return para devolver el JSX. Los paréntesis permiten una devolución implícita.</p>
+
+<p class="lesson-note lesson-note--key">Una key debe ser estable y única entre los elementos hermanos de esa lista. No tiene que ser única en toda la aplicación.</p>
+
+<p class="lesson-note lesson-note--warning">El índice puede funcionar en una lista estática, pero puede asociar incorrectamente componentes y datos cuando se insertan, eliminan o reordenan elementos. Si los datos tienen un id estable, debe preferirse.</p>
+
+<p class="lesson-note lesson-note--warning">No se debe generar una key aleatoria durante cada renderizado. React interpretaría los elementos como distintos en cada actualización.</p>
+
+<p class="lesson-note lesson-note--key">key es información especial para React; no se recibe como una prop ordinaria. Si el componente necesita el identificador, también hay que pasárselo como una propiedad propia.</p>
+
+</section>
+
+<section class="lesson-section" id="renderizado-condicional">
+<h2>9. Renderizado condicional</h2>
+
+<p class="lesson-note lesson-note--explanation">Una condición permite describir interfaces distintas según los datos.</p>
+
+<p class="lesson-note lesson-note--example">Alternativa entre dos contenidos:</p>
+
+<pre class="code-block"><code class="language-jsx">&lt;p&gt;{isLoggedIn ? &quot;Bienvenido&quot; : &quot;Identifícate&quot;}&lt;/p&gt;</code></pre>
+
+<p class="lesson-note lesson-note--example">Mostrar un mensaje solo cuando existe un error:</p>
+
+<pre class="code-block"><code class="language-jsx">{error &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{error}&lt;/p&gt;}</code></pre>
+
+<p class="lesson-note lesson-note--warning">Una expresión como items.length &amp;&amp; &lt;List /&gt; puede mostrar 0 si el array está vacío. Una condición explícita, items.length &gt; 0, evita ese resultado.</p>
+
+<p class="lesson-note lesson-note--key">Un componente también puede devolver null cuando no debe mostrar contenido.</p>
+
+</section>
+
+<section class="lesson-section" id="renderizado-montaje-y-actualizacion-del-dom">
+<h2>10. Renderizado, montaje y actualización del DOM</h2>
+
+<p class="lesson-note lesson-note--key">Renderizado: React llama al componente para obtener la descripción de la interfaz.</p>
+
+<p class="lesson-note lesson-note--key">Commit: React aplica al DOM los cambios necesarios después de calcular esa descripción.</p>
+
+<p class="lesson-note lesson-note--key">Montaje: el componente se incorpora por primera vez a la interfaz. Desmontaje: deja de formar parte de ella.</p>
+
+<p class="lesson-note lesson-note--explanation">Una actualización puede provocar un nuevo renderizado sin desmontar el componente y sin cambiar todos sus nodos del DOM. El navegador distribuye y pinta el resultado.</p>
+
+<p class="lesson-note lesson-note--explanation">Las actualizaciones del estado solicitan nuevos renderizados. Un componente también suele renderizarse cuando se renderiza su padre.</p>
+
+<p class="lesson-note lesson-note--warning">Renderizar no significa reconstruir toda la página. Tampoco significa que necesariamente haya cambios visibles: la nueva descripción puede coincidir con la anterior.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">Durante el renderizado se calcula la interfaz. No deben iniciarse peticiones, escribir en localStorage ni registrar escuchadores globales como parte de ese cálculo.</p>
+
+</section>
+
+<section class="lesson-section" id="componentes-de-presentacion">
+<h2>11. Componentes de presentación</h2>
+
+<p class="lesson-note lesson-note--explanation">Un componente de presentación se centra en mostrar información y comunicar interacciones mediante callbacks. También puede encontrarse el nombre informal dummy component.</p>
+
+<p class="lesson-note lesson-note--example">Presentación de una lista recibida por props:</p>
+
+<pre class="code-block"><code class="language-jsx">const List = ({ items }) =&gt; {
+    return (
+        &lt;ul&gt;
+            {items.map((item) =&gt; (
+                &lt;li key={item.id}&gt;{item.text}&lt;/li&gt;
+            ))}
+        &lt;/ul&gt;
+    );
+};
+
+export default List;</code></pre>
+
+<p class="lesson-note lesson-note--key">Esta separación es una decisión de diseño. React no impone dos categorías oficiales y cerradas de componentes «inteligentes» y «tontos».</p>
+
+<p class="lesson-note lesson-note--example">En una aplicación de almacén, una tarjeta puede recibir el número de serie y el estado de un contador sin conocer cómo se consultó el servidor.</p>
+
+</section>
+
+<section class="lesson-section" id="ideas-que-deben-quedar-diferenciadas">
+<h2>12. Ideas que deben quedar diferenciadas</h2>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Concepto</th><th scope="col">Función</th></tr></thead>
+<tbody>
+<tr><td>Componente</td><td>Describe una parte de la interfaz.</td></tr>
+<tr><td>Props</td><td>Aportan información desde el padre.</td></tr>
+<tr><td>Estado</td><td>Conserva información del componente entre renderizados.</td></tr>
+<tr><td>Evento</td><td>Permite reaccionar a una interacción.</td></tr>
+<tr><td>Renderizado</td><td>Calcula la descripción de la interfaz.</td></tr>
+<tr><td>DOM</td><td>Representa el documento que utiliza el navegador.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="lesson-note lesson-note--important lesson-note--key">Comprender React exige seguir cómo los datos producen una interfaz y qué acciones solicitan una nueva actualización.</p>
+
+</section>
+
+<nav aria-label="Continuar el bloque React"><ul class="lesson-index">
+  <li class="lesson-index__item">
+    <a class="lesson-index__link" href="./estado-formularios-efectos.html">
+      <strong>Siguiente lección →</strong>
+      <span>Estado, formularios y efectos</span>
+    </a>
+  </li>
+</ul></nav>
+        <footer class="lesson-footer">Cuaderno Digital · React</footer>
+      </main>
+    </div>
+  </body>
+</html>

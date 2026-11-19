@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Fetch, peticiones GET y POST, estados de carga, servicio de API y hooks personalizados." />
+    <title>React: API y reutilización de lógica | Cuaderno Digital</title>
+    <meta name="author" content="@JonasCampos86" />
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a React</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de React: API y reutilización de lógica">
+          <h2>Índice</h2>
+          <a href="#comunicacion-entre-interfaz-y-servidor">1. Comunicación entre interfaz y servidor</a>
+          <a href="#fetch-promesas-y-json">2. fetch, promesas y JSON</a>
+          <a href="#enviar-json-mediante-post">3. Enviar JSON mediante POST</a>
+          <a href="#try-catch-y-finally">4. try, catch y finally</a>
+          <a href="#responsabilidades-del-ejemplo-integrado">5. Responsabilidades del ejemplo integrado</a>
+          <a href="#utilidad-http-independiente">6. Utilidad HTTP independiente</a>
+          <a href="#consultar-y-conservar-la-lista">7. Consultar y conservar la lista</a>
+          <a href="#formulario-de-envio-completo">8. Formulario de envío completo</a>
+          <a href="#lista-de-presentacion-e-integracion">9. Lista de presentación e integración</a>
+          <a href="#flujo-completo-y-limites-del-ejemplo">10. Flujo completo y límites del ejemplo</a>
+          <a href="#de-utilidad-a-hook-personalizado">11. De utilidad a hook personalizado</a>
+          <a href="#comprobacion-practica-de-una-peticion">12. Comprobación práctica de una petición</a>
+          <a href="#referencias-de-consulta">13. Referencias de consulta</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>React: API y reutilización de lógica</h1>
+          <p>Fetch, peticiones GET y POST, estados de carga, servicio de API y hooks personalizados.</p>
+        </header>
+<section class="lesson-section" id="comunicacion-entre-interfaz-y-servidor">
+<h2>1. Comunicación entre interfaz y servidor</h2>
+
+<p class="lesson-note lesson-note--explanation">Una API permite solicitar y enviar información mediante un contrato: rutas, métodos HTTP, cabeceras y formatos de datos. React no se conecta directamente a las tablas de la base de datos.</p>
+
+<p class="lesson-note lesson-note--key">GET se utiliza para consultar recursos. POST se utiliza habitualmente para crear o enviar información. El significado exacto lo establece la API.</p>
+
+<p class="lesson-note lesson-note--example">En una aplicación de almacén, la interfaz podría solicitar los contadores disponibles; un backend Django consultaría los datos y devolvería una respuesta.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">Recibir una respuesta no actualiza automáticamente la pantalla. El componente debe conservar o utilizar esos datos para describir la nueva interfaz.</p>
+
+</section>
+
+<section class="lesson-section" id="fetch-promesas-y-json">
+<h2>2. fetch, promesas y JSON</h2>
+
+<p class="lesson-note lesson-note--explanation">fetch es una API del entorno del navegador. Devuelve una promesa que permite esperar la respuesta HTTP. No pertenece a React.</p>
+
+<p class="lesson-note lesson-note--key">await permite esperar una promesa dentro de una función async sin bloquear el hilo mientras llega la respuesta.</p>
+
+<p class="lesson-note lesson-note--example">Consulta básica:</p>
+
+<pre class="code-block"><code class="language-js">const response = await fetch(endpoint);
+
+if (!response.ok) {
+    throw new Error(`Error HTTP ${response.status}`);
+}
+
+const data = await response.json();</code></pre>
+
+<p class="lesson-note lesson-note--key">response es un objeto Response. response.json() lee y analiza el cuerpo; no convierte el objeto Response en los datos.</p>
+
+<p class="lesson-note lesson-note--warning">fetch no rechaza automáticamente la promesa por una respuesta HTTP 404 o 500. Por eso se comprueba response.ok.</p>
+
+<p class="lesson-note lesson-note--warning">response.json() también puede fallar si el cuerpo no contiene JSON válido. Una respuesta vacía no equivale a un objeto JSON vacío.</p>
+
+</section>
+
+<section class="lesson-section" id="enviar-json-mediante-post">
+<h2>3. Enviar JSON mediante POST</h2>
+
+<p class="lesson-note lesson-note--example">Petición de envío:</p>
+
+<pre class="code-block"><code class="language-js">const payload = { text: &quot;Aprender React&quot; };
+
+const response = await fetch(endpoint, {
+    method: &quot;POST&quot;,
+    headers: {
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+        Accept: &quot;application/json&quot;,
+    },
+    body: JSON.stringify(payload),
+});</code></pre>
+
+<p class="lesson-note lesson-note--key">Content-Type describe el contenido enviado. Accept indica el tipo de respuesta que se acepta. JSON.stringify convierte el objeto en una cadena JSON.</p>
+
+<p class="lesson-note lesson-note--warning">Estas cabeceras no conceden permisos ni garantizan que el servidor responda con el formato esperado.</p>
+
+<p class="lesson-note lesson-note--key">Las rutas, los campos obligatorios, la autenticación y las respuestas permitidas se consultan en la documentación de cada API. Un candado en una interfaz de documentación señala requisitos de seguridad, pero no basta para deducir qué credenciales hay que enviar.</p>
+
+</section>
+
+<section class="lesson-section" id="try-catch-y-finally">
+<h2>4. try, catch y finally</h2>
+
+<p class="lesson-note lesson-note--explanation">try contiene las operaciones que pueden fallar. catch recibe el error producido. finally permite realizar una operación común al terminar, tanto si hubo éxito como si hubo un error.</p>
+
+<p class="lesson-note lesson-note--example">Esquema de un envío:</p>
+
+<pre class="code-block"><code class="language-js">try {
+    await saveData();
+} catch (error) {
+    console.error(error);
+} finally {
+    stopLoading();
+}</code></pre>
+
+<p class="lesson-note lesson-note--key">try, catch, finally y async/await son JavaScript. React interviene cuando se actualiza el estado para mostrar el resultado.</p>
+
+<p class="lesson-note lesson-note--warning">Si se escribe catch (error), la variable disponible se llama error. Utilizar err.message sin haber definido err provoca otro error y oculta el problema inicial.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">El estado loading debe volver a false tanto después de un éxito como después de un fallo.</p>
+
+</section>
+
+<section class="lesson-section" id="responsabilidades-del-ejemplo-integrado">
+<h2>5. Responsabilidades del ejemplo integrado</h2>
+
+<p class="lesson-note lesson-note--explanation">La utilidad realiza las peticiones; WishList conserva los datos consultados; Form gestiona la escritura y el envío; List presenta el resultado.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Archivo</th><th scope="col">Responsabilidad</th></tr></thead>
+<tbody>
+<tr><td>src/services/api.js</td><td>Ejecutar GET y POST.</td></tr>
+<tr><td>src/components/wishlist/WishList.jsx</td><td>Cargar y conservar la lista.</td></tr>
+<tr><td>src/components/wishlist/Form.jsx</td><td>Recoger y guardar un deseo.</td></tr>
+<tr><td>src/components/wishlist/List.jsx</td><td>Mostrar los deseos.</td></tr>
+<tr><td>src/App.jsx</td><td>Incorporar la sección a la aplicación.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="lesson-note lesson-note--warning">El contrato utilizado presupone un GET que devuelve un array de objetos con id y text, y un POST correcto con cuerpo JSON. El funcionamiento real también depende de la disponibilidad del servidor y de los requisitos de autorización.</p>
+
+</section>
+
+<section class="lesson-section" id="utilidad-http-independiente">
+<h2>6. Utilidad HTTP independiente</h2>
+
+<p class="lesson-note lesson-note--explanation">Una utilidad declarada en un módulo externo no necesita recrearse durante cada renderizado de los componentes. No necesita un nombre que empiece por use si no utiliza hooks.</p>
+
+<p class="lesson-note lesson-note--example">src/services/api.js:</p>
+
+<pre class="code-block"><code class="language-js">const baseUrl =
+    &quot;https://academia.conquerblocks.com/playground/api/v1&quot;;
+
+async function request(endpoint, options = {}) {
+    const response = await fetch(`${baseUrl}${endpoint}`, {
+        ...options,
+        headers: {
+            Accept: &quot;application/json&quot;,
+            ...options.headers,
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            `La solicitud ha fallado: HTTP ${response.status}`
+        );
+    }
+
+    return response.json();
+}
+
+export const api = {
+    get(endpoint) {
+        return request(endpoint);
+    },
+
+    post(endpoint, payload) {
+        return request(endpoint, {
+            method: &quot;POST&quot;,
+            headers: {
+                &quot;Content-Type&quot;: &quot;application/json&quot;,
+            },
+            body: JSON.stringify(payload),
+        });
+    },
+};</code></pre>
+
+<p class="lesson-note lesson-note--key">Las opciones proporcionadas prevalecen sobre los valores predeterminados cuando se colocan después mediante spread. options.headers puede estar ausente en estas llamadas.</p>
+
+<p class="lesson-note lesson-note--warning">Esta utilidad es pequeña y deliberadamente limitada: presupone JSON en las respuestas correctas. Para una respuesta 204 sin cuerpo, descargas u otros formatos habría que adaptar la lectura.</p>
+
+<p class="lesson-note lesson-note--warning">El mensaje de error utiliza el estado HTTP. Leer un posible data.message del servidor requiere comprobar antes el formato real de su cuerpo de error; no todas las API utilizan ese campo ni devuelven JSON al fallar.</p>
+
+</section>
+
+<section class="lesson-section" id="consultar-y-conservar-la-lista">
+<h2>7. Consultar y conservar la lista</h2>
+
+<p class="lesson-note lesson-note--explanation">La consulta se declara dentro del efecto. Un contador de recargas permite solicitar otra consulta después de guardar un deseo.</p>
+
+<p class="lesson-note lesson-note--example">src/components/wishlist/WishList.jsx:</p>
+
+<pre class="code-block"><code class="language-jsx">import { useEffect, useState } from &quot;react&quot;;
+import { api } from &quot;../../services/api&quot;;
+import Form from &quot;./Form&quot;;
+import List from &quot;./List&quot;;
+
+export default function WishList() {
+    const [items, setItems] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(&quot;&quot;);
+    const [reloadCount, setReloadCount] = useState(0);
+
+    useEffect(() =&gt; {
+        let ignore = false;
+
+        async function loadItems() {
+            setLoading(true);
+            setError(&quot;&quot;);
+
+            try {
+                const data = await api.get(&quot;/wishlist/&quot;);
+
+                if (!ignore) {
+                    setItems(data);
+                }
+            } catch (error) {
+                if (!ignore) {
+                    setError(error.message);
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadItems();
+
+        return () =&gt; {
+            ignore = true;
+        };
+    }, [reloadCount]);
+
+    const handleSuccess = () =&gt; {
+        setReloadCount((previousCount) =&gt; previousCount + 1);
+    };
+
+    return (
+        &lt;section&gt;
+            &lt;h1&gt;Lista de deseos&lt;/h1&gt;
+
+            &lt;Form onSuccess={handleSuccess} /&gt;
+
+            {loading &amp;&amp; &lt;p&gt;Cargando deseos...&lt;/p&gt;}
+            {error &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{error}&lt;/p&gt;}
+
+            {!loading &amp;&amp; !error &amp;&amp; &lt;List items={items} /&gt;}
+        &lt;/section&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--key">reloadCount no cuenta deseos. Su cambio solicita una nueva consulta.</p>
+
+<p class="lesson-note lesson-note--explanation">El efecto se prepara al montar y se repite cuando cambia reloadCount. api es una utilidad externa y loadItems se declara dentro del efecto; no hay una función de carga creada fuera del efecto en cada renderizado que falte en sus dependencias.</p>
+
+<p class="lesson-note lesson-note--warning">Añadir a las dependencias una función recreada en cada renderizado sin revisar el diseño puede provocar consultas repetidas. Eliminarla para silenciar el aviso tampoco resuelve el problema conceptual.</p>
+
+<h3>7.1. Respuestas obsoletas y limpieza</h3>
+
+<p class="lesson-note lesson-note--explanation">Cada ejecución del efecto tiene su propia variable ignore. La limpieza cambia a true la variable de esa ejecución.</p>
+
+<p class="lesson-note lesson-note--explanation">Si una petición termina después de que su efecto se haya limpiado, sus comprobaciones impiden aplicar los datos, el error o el cambio de loading a este componente.</p>
+
+<p class="lesson-note lesson-note--example">La consulta A tarda; se solicita la consulta B; React limpia el efecto de A. Si A termina después, no debe sustituir el resultado que corresponde a B.</p>
+
+<p class="lesson-note lesson-note--warning">ignore no cancela la petición HTTP. Evita aplicar el resultado de una ejecución del efecto que ya se ha limpiado.</p>
+
+<p class="lesson-note lesson-note--key">En StrictMode puede observarse una consulta adicional durante el desarrollo por el ciclo de preparación, limpieza y preparación. La limpieza protege las actualizaciones; no promete que se realice una sola solicitud.</p>
+
+</section>
+
+<section class="lesson-section" id="formulario-de-envio-completo">
+<h2>8. Formulario de envío completo</h2>
+
+<p class="lesson-note lesson-note--explanation">El formulario mantiene texto, error y carga. Tras guardar, limpia el campo y ejecuta el callback del padre.</p>
+
+<p class="lesson-note lesson-note--example">src/components/wishlist/Form.jsx:</p>
+
+<pre class="code-block"><code class="language-jsx">import { useState } from &quot;react&quot;;
+import { api } from &quot;../../services/api&quot;;
+
+export default function Form({ onSuccess }) {
+    const [formState, setFormState] = useState({
+        text: &quot;&quot;,
+        error: &quot;&quot;,
+        loading: false,
+    });
+
+    const handleInputChange = (event) =&gt; {
+        const text = event.target.value;
+
+        setFormState((previousState) =&gt; ({
+            ...previousState,
+            text,
+            error: &quot;&quot;,
+        }));
+    };
+
+    const handleSubmit = async (event) =&gt; {
+        event.preventDefault();
+
+        if (formState.loading) {
+            return;
+        }
+
+        const text = formState.text.trim();
+
+        if (!text) {
+            setFormState((previousState) =&gt; ({
+                ...previousState,
+                error: &quot;Escribe un deseo antes de enviarlo.&quot;,
+            }));
+            return;
+        }
+
+        setFormState((previousState) =&gt; ({
+            ...previousState,
+            loading: true,
+            error: &quot;&quot;,
+        }));
+
+        try {
+            await api.post(&quot;/wishlist/&quot;, { text });
+
+            setFormState((previousState) =&gt; ({
+                ...previousState,
+                text: &quot;&quot;,
+            }));
+
+            onSuccess();
+        } catch (error) {
+            setFormState((previousState) =&gt; ({
+                ...previousState,
+                error: error.message,
+            }));
+        } finally {
+            setFormState((previousState) =&gt; ({
+                ...previousState,
+                loading: false,
+            }));
+        }
+    };
+
+    return (
+        &lt;form onSubmit={handleSubmit}&gt;
+            &lt;label htmlFor=&quot;wish-text&quot;&gt;Nuevo deseo&lt;/label&gt;
+
+            &lt;input
+                id=&quot;wish-text&quot;
+                type=&quot;text&quot;
+                value={formState.text}
+                onChange={handleInputChange}
+                disabled={formState.loading}
+            /&gt;
+
+            {formState.error &amp;&amp; (
+                &lt;p role=&quot;alert&quot;&gt;{formState.error}&lt;/p&gt;
+            )}
+
+            &lt;button
+                type=&quot;submit&quot;
+                disabled={formState.loading}
+            &gt;
+                {formState.loading ? &quot;Guardando...&quot; : &quot;Añadir deseo&quot;}
+            &lt;/button&gt;
+        &lt;/form&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--key">El contrato del componente exige que onSuccess sea una función. WishList proporciona una función que solicita la recarga.</p>
+
+<p class="lesson-note lesson-note--explanation">El input permanece deshabilitado durante el envío para impedir que se escriba un segundo deseo que después se borre al terminar el primero.</p>
+
+<p class="lesson-note lesson-note--explanation">La actualización funcional conserva las demás propiedades del estado pendiente. finally evita dejar el botón permanentemente en Guardando.</p>
+
+<p class="lesson-note lesson-note--warning">Asignar al campo el texto devuelto por el servidor no lo limpia: vuelve a mostrar ese texto. Para vaciarlo se asigna una cadena vacía tras el éxito.</p>
+
+<p class="lesson-note lesson-note--warning">error no es una propiedad de validación propia de un input HTML. El error se muestra mediante un elemento de la interfaz, como el párrafo con role=&quot;alert&quot;.</p>
+
+<p class="lesson-note lesson-note--key">Validar antes de enviar mejora la interacción, pero el servidor también debe validar los datos. El código de la interfaz no sustituye sus comprobaciones.</p>
+
+</section>
+
+<section class="lesson-section" id="lista-de-presentacion-e-integracion">
+<h2>9. Lista de presentación e integración</h2>
+
+<p class="lesson-note lesson-note--example">src/components/wishlist/List.jsx:</p>
+
+<pre class="code-block"><code class="language-jsx">export default function List({ items }) {
+    if (items.length === 0) {
+        return &lt;p&gt;Todavía no hay deseos.&lt;/p&gt;;
+    }
+
+    return (
+        &lt;ul&gt;
+            {items.map((item) =&gt; (
+                &lt;li key={item.id}&gt;{item.text}&lt;/li&gt;
+            ))}
+        &lt;/ul&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--example">src/App.jsx:</p>
+
+<pre class="code-block"><code class="language-jsx">import WishList from &quot;./components/wishlist/WishList&quot;;
+
+export default function App() {
+    return &lt;WishList /&gt;;
+}</code></pre>
+
+<p class="lesson-note lesson-note--explanation">List no necesita conocer la dirección de la API. Recibe los elementos y describe su presentación.</p>
+
+<p class="lesson-note lesson-note--key">El módulo de entrada debe importar y renderizar App. El ejemplo utiliza JSX y no requiere Tailwind para funcionar.</p>
+
+</section>
+
+<section class="lesson-section" id="flujo-completo-y-limites-del-ejemplo">
+<h2>10. Flujo completo y límites del ejemplo</h2>
+
+<ol>
+<li class="lesson-note lesson-note--explanation">El formulario actualiza su estado cuando se escribe.</li>
+<li class="lesson-note lesson-note--explanation">El envío realiza el POST.</li>
+<li class="lesson-note lesson-note--explanation">Si termina correctamente, ejecuta onSuccess.</li>
+<li class="lesson-note lesson-note--explanation">El padre incrementa reloadCount.</li>
+<li class="lesson-note lesson-note--explanation">El efecto consulta la lista.</li>
+<li class="lesson-note lesson-note--explanation">La respuesta actualiza items.</li>
+<li class="lesson-note lesson-note--explanation">React calcula la interfaz y aplica los cambios necesarios al DOM.</li>
+</ol>
+
+<p class="lesson-note lesson-note--important lesson-note--key">Guardar en el servidor y actualizar el estado local son operaciones distintas. El callback coordina ambas partes sin que el hijo modifique directamente el estado del padre.</p>
+
+<p class="lesson-note lesson-note--warning">Un POST correcto seguido de un GET fallido puede significar que el deseo se guardó, aunque no se haya podido actualizar la lista. El error de consulta aparece en el padre.</p>
+
+<p class="lesson-note lesson-note--warning">Si el POST se completa en el servidor pero se pierde o no se puede interpretar su respuesta, el cliente puede mostrar un error aunque el registro exista. El ejemplo no implementa prevención de duplicados en el servidor.</p>
+
+<p class="lesson-note lesson-note--key">Esta implementación resuelve una lista sencilla. No incorpora autenticación, sincronización sin conexión ni una caché de peticiones. Esas necesidades requieren decisiones adicionales cuando formen parte de la aplicación.</p>
+
+</section>
+
+<section class="lesson-section" id="de-utilidad-a-hook-personalizado">
+<h2>11. De utilidad a hook personalizado</h2>
+
+<p class="lesson-note lesson-note--explanation">Una utilidad organiza operaciones reutilizables. Un hook personalizado reutiliza lógica de React utilizando hooks y un nombre que empieza por use.</p>
+
+<p class="lesson-note lesson-note--warning">Llamar useApi a una función que solo envuelve fetch no hace que utilice mecanismos de React. Puede funcionar, pero su nombre confunde su responsabilidad.</p>
+
+<p class="lesson-note lesson-note--example">Hook con estado, src/hooks/useCounter.js:</p>
+
+<pre class="code-block"><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+export default function useCounter(initialValue = 0) {
+    const [count, setCount] = useState(initialValue);
+
+    const increment = () =&gt; {
+        setCount((previousCount) =&gt; previousCount + 1);
+    };
+
+    return { count, increment };
+}</code></pre>
+
+<p class="lesson-note lesson-note--example">Componente consumidor, src/components/Counter.jsx:</p>
+
+<pre class="code-block"><code class="language-jsx">import useCounter from &quot;../hooks/useCounter&quot;;
+
+export default function Counter() {
+    const { count, increment } = useCounter();
+
+    return (
+        &lt;button onClick={increment}&gt;
+            Contador: {count}
+        &lt;/button&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--example">App.jsx para probar dos instancias, como ejemplo independiente:</p>
+
+<pre class="code-block"><code class="language-jsx">import Counter from &quot;./components/Counter&quot;;
+
+export default function App() {
+    return (
+        &lt;&gt;
+            &lt;Counter /&gt;
+            &lt;Counter /&gt;
+        &lt;/&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--example">Pulsar un botón cambia solo su contador. Cada instancia obtiene su propio estado.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">Un hook comparte lógica, no comparte automáticamente el estado entre componentes.</p>
+
+<p class="lesson-note lesson-note--warning">No es necesario extraer un hook para cada función. Conviene hacerlo cuando permita reutilizar o expresar claramente una lógica relacionada con React.</p>
+
+</section>
+
+<section class="lesson-section" id="comprobacion-practica-de-una-peticion">
+<h2>12. Comprobación práctica de una petición</h2>
+
+<ul>
+<li class="lesson-note lesson-note--key">Revisar en Network la ruta, el método y el código HTTP.</li>
+<li class="lesson-note lesson-note--key">Comprobar qué cuerpo se envió y qué cuerpo devolvió el servidor.</li>
+<li class="lesson-note lesson-note--key">Diferenciar fallos de red, respuestas HTTP de error y errores al analizar JSON.</li>
+<li class="lesson-note lesson-note--key">Verificar en Components que el estado recibe los datos esperados.</li>
+<li class="lesson-note lesson-note--key">Comprobar que el JSX utiliza ese estado y que las keys identifican los elementos.</li>
+<li class="lesson-note lesson-note--key">Confirmar que loading finaliza tanto en éxito como en error.</li>
+</ul>
+
+<p class="lesson-note lesson-note--warning">Una pantalla sin datos no demuestra que la API haya fallado. El problema puede estar en la petición, en el análisis de la respuesta, en el estado o en la presentación.</p>
+
+</section>
+
+<section class="lesson-section" id="referencias-de-consulta">
+<h2>13. Referencias de consulta</h2>
+
+<ul>
+<li class="lesson-note lesson-note--explanation"><a href="https://react.dev/learn/synchronizing-with-effects">Sincronización con efectos y limpieza de consultas</a>.</li>
+<li class="lesson-note lesson-note--explanation"><a href="https://react.dev/learn/reusing-logic-with-custom-hooks">Reutilización de lógica con hooks personalizados</a>.</li>
+<li class="lesson-note lesson-note--explanation"><a href="https://academia.conquerblocks.com/playground/api/docs">Documentación de la API de práctica</a>.</li>
+</ul>
+
+</section>
+
+<nav aria-label="Continuar el bloque React"><ul class="lesson-index">
+  <li class="lesson-index__item">
+    <a class="lesson-index__link" href="./estilos-herramientas.html">
+      <strong>← Lección anterior</strong>
+      <span>Estilos y herramientas</span>
+    </a>
+  </li>
+</ul></nav>
+        <footer class="lesson-footer">Cuaderno Digital · React</footer>
+      </main>
+    </div>
+  </body>
+</html>

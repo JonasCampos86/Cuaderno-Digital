@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="CSS, Sass, Tailwind CSS 4, importaciones, Vite y React Developer Tools." />
+    <title>React: Estilos y herramientas | Cuaderno Digital</title>
+    <meta name="author" content="@JonasCampos86" />
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a React</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de React: Estilos y herramientas">
+          <h2>Índice</h2>
+          <a href="#css-sigue-siendo-la-base">1. CSS sigue siendo la base</a>
+          <a href="#importar-una-hoja-css">2. Importar una hoja CSS</a>
+          <a href="#estilos-en-linea">3. Estilos en línea</a>
+          <a href="#sass-y-scss">4. Sass y SCSS</a>
+          <a href="#tailwind-css-4-con-vite">5. Tailwind CSS 4 con Vite</a>
+          <a href="#leer-clases-de-utilidad">6. Leer clases de utilidad</a>
+          <a href="#variantes-y-estados-visuales">7. Variantes y estados visuales</a>
+          <a href="#que-estilos-retirar-al-cambiar-de-sistema">8. Qué estilos retirar al cambiar de sistema</a>
+          <a href="#archivos-rutas-e-importaciones">9. Archivos, rutas e importaciones</a>
+          <a href="#ejecutar-y-comprobar-vite">10. Ejecutar y comprobar Vite</a>
+          <a href="#windows-wsl-y-vigilancia-de-archivos">11. Windows, WSL y vigilancia de archivos</a>
+          <a href="#react-developer-tools">12. React Developer Tools</a>
+          <a href="#codigo-fuente-y-archivos-generados">13. Código fuente y archivos generados</a>
+          <a href="#referencias-de-consulta">14. Referencias de consulta</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>React: Estilos y herramientas</h1>
+          <p>CSS, Sass, Tailwind CSS 4, importaciones, Vite y React Developer Tools.</p>
+        </header>
+<section class="lesson-section" id="css-sigue-siendo-la-base">
+<h2>1. CSS sigue siendo la base</h2>
+
+<p class="lesson-note lesson-note--explanation">React describe la estructura de la interfaz y permite asignar clases. El navegador continúa interpretando CSS y aplicando sus reglas de cascada, herencia, especificidad y distribución.</p>
+
+<p class="lesson-note lesson-note--warning">Utilizar React o Tailwind no elimina CSS. Cambia la forma de organizar y escribir los estilos.</p>
+
+<p class="lesson-note lesson-note--key">Estos ejemplos de Tailwind utilizan la integración de Tailwind CSS 4 con Vite. No deben mezclarse automáticamente con instrucciones de instalación de Tailwind 3.</p>
+
+</section>
+
+<section class="lesson-section" id="importar-una-hoja-css">
+<h2>2. Importar una hoja CSS</h2>
+
+<p class="lesson-note lesson-note--example">src/App.css:</p>
+
+<pre class="code-block"><code class="language-css">.title {
+    color: #1f2937;
+    text-align: center;
+    font-size: 2rem;
+}</code></pre>
+
+<p class="lesson-note lesson-note--example">src/App.jsx:</p>
+
+<pre class="code-block"><code class="language-jsx">import &quot;./App.css&quot;;
+
+export default function App() {
+    return &lt;h1 className=&quot;title&quot;&gt;Lista de deseos&lt;/h1&gt;;
+}</code></pre>
+
+<p class="lesson-note lesson-note--explanation">En este entorno, Vite procesa la importación de CSS y se encarga de incorporarlo a la aplicación. No es una función exclusiva de React.</p>
+
+<p class="lesson-note lesson-note--key">Un archivo .css contiene reglas de estilo, no un script de JavaScript.</p>
+
+<p class="lesson-note lesson-note--warning">Importar una hoja en un componente no convierte automáticamente sus reglas en privadas. Una regla global como h1 puede afectar a otros títulos del documento.</p>
+
+</section>
+
+<section class="lesson-section" id="estilos-en-linea">
+<h2>3. Estilos en línea</h2>
+
+<p class="lesson-note lesson-note--explanation">La propiedad style recibe un objeto JavaScript cuyas propiedades representan declaraciones CSS.</p>
+
+<p class="lesson-note lesson-note--example">Ejemplo:</p>
+
+<pre class="code-block"><code class="language-jsx">&lt;h1 style={{ color: &quot;navy&quot;, marginBottom: &quot;1rem&quot; }}&gt;
+    Lista de deseos
+&lt;/h1&gt;</code></pre>
+
+<p class="lesson-note lesson-note--key">Las propiedades con varias palabras utilizan camelCase, como marginBottom. El objeto permite calcular un estilo a partir de los datos.</p>
+
+<p class="lesson-note lesson-note--warning">El uso de style no sustituye todas las capacidades de una hoja CSS, como sus pseudoclases o reglas de medios. Debe elegirse según la necesidad.</p>
+
+</section>
+
+<section class="lesson-section" id="sass-y-scss">
+<h2>4. Sass y SCSS</h2>
+
+<p class="lesson-note lesson-note--explanation">Sass es una herramienta que transforma una sintaxis de estilos ampliada en CSS. SCSS es una de sus sintaxis y utiliza archivos .scss.</p>
+
+<p class="lesson-note lesson-note--example">Instalación en un proyecto Vite:</p>
+
+<pre class="code-block"><code class="language-bash">npm install -D sass</code></pre>
+
+<p class="lesson-note lesson-note--example">src/App.scss:</p>
+
+<pre class="code-block"><code class="language-scss">$title-color: #1f2937;
+
+.page {
+    padding: 1rem;
+
+    .title {
+        color: $title-color;
+    }
+}</code></pre>
+
+<p class="lesson-note lesson-note--example">Importación y uso:</p>
+
+<pre class="code-block"><code class="language-jsx">import &quot;./App.scss&quot;;
+
+export default function App() {
+    return (
+        &lt;main className=&quot;page&quot;&gt;
+            &lt;h1 className=&quot;title&quot;&gt;Lista de deseos&lt;/h1&gt;
+        &lt;/main&gt;
+    );
+}</code></pre>
+
+<p class="lesson-note lesson-note--key">Vite utiliza el preprocesador instalado para generar CSS. El navegador recibe CSS, no interpreta directamente las variables de Sass.</p>
+
+<p class="lesson-note lesson-note--warning">El paquete se llama sass, no scss. La extensión de un archivo no tiene por qué coincidir con el nombre del paquete que lo procesa.</p>
+
+<p class="lesson-note lesson-note--warning">El anidamiento excesivo produce selectores difíciles de mantener. Utilizar Sass no exige anidar todos los elementos según su estructura HTML.</p>
+
+</section>
+
+<section class="lesson-section" id="tailwind-css-4-con-vite">
+<h2>5. Tailwind CSS 4 con Vite</h2>
+
+<p class="lesson-note lesson-note--explanation">Tailwind proporciona clases de utilidad para componer estilos directamente en className. Cada utilidad expresa una regla o un pequeño conjunto de reglas.</p>
+
+<p class="lesson-note lesson-note--example">Instalación:</p>
+
+<pre class="code-block"><code class="language-bash">npm install tailwindcss @tailwindcss/vite</code></pre>
+
+<p class="lesson-note lesson-note--example">vite.config.js:</p>
+
+<pre class="code-block"><code class="language-js">import { defineConfig } from &quot;vite&quot;;
+import react from &quot;@vitejs/plugin-react&quot;;
+import tailwindcss from &quot;@tailwindcss/vite&quot;;
+
+export default defineConfig({
+    plugins: [react(), tailwindcss()],
+});</code></pre>
+
+<p class="lesson-note lesson-note--example">src/index.css:</p>
+
+<pre class="code-block"><code class="language-css">@import &quot;tailwindcss&quot;;</code></pre>
+
+<p class="lesson-note lesson-note--example">Importación desde el módulo de entrada:</p>
+
+<pre class="code-block"><code class="language-js">import &quot;./index.css&quot;;</code></pre>
+
+<p class="lesson-note lesson-note--key">Las tres piezas trabajan juntas: los paquetes proporcionan las herramientas, el plugin integra Tailwind con Vite y la hoja CSS incorpora sus estilos.</p>
+
+<p class="lesson-note lesson-note--warning">El paquete tailwind no es tailwindcss. Instalar un paquete con un nombre parecido puede introducir dependencias ajenas al objetivo.</p>
+
+<p class="lesson-note lesson-note--warning">Tailwind 3 utiliza otro procedimiento habitual de configuración. No hay que añadir sus directivas o generar archivos de configuración antiguos por inercia en un proyecto de Tailwind 4.</p>
+
+</section>
+
+<section class="lesson-section" id="leer-clases-de-utilidad">
+<h2>6. Leer clases de utilidad</h2>
+
+<p class="lesson-note lesson-note--example">Título con Tailwind:</p>
+
+<pre class="code-block"><code class="language-jsx">const Title = ({ title }) =&gt; {
+    return (
+        &lt;h1 className=&quot;text-2xl font-bold text-center pt-8 mb-4 text-gray-800&quot;&gt;
+            {title}
+        &lt;/h1&gt;
+    );
+};
+
+export default Title;</code></pre>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Clase</th><th scope="col">Intención</th></tr></thead>
+<tbody>
+<tr><td>text-2xl</td><td>Aumentar el tamaño de letra según la escala.</td></tr>
+<tr><td>font-bold</td><td>Aplicar un peso de letra marcado.</td></tr>
+<tr><td>text-center</td><td>Centrar el texto.</td></tr>
+<tr><td>pt-8</td><td>Añadir espacio interior superior.</td></tr>
+<tr><td>mb-4</td><td>Añadir margen inferior.</td></tr>
+<tr><td>text-gray-800</td><td>Aplicar un tono de gris al texto.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="lesson-note lesson-note--explanation">Las clases representan decisiones de CSS. La propiedad title y la reutilización del componente pertenecen al diseño de la interfaz con React.</p>
+
+<p class="lesson-note lesson-note--warning">text-gray-800 y text-black compiten por la misma propiedad. Es preferible conservar una intención clara; no debe suponerse que la última clase escrita en className ganará siempre.</p>
+
+</section>
+
+<section class="lesson-section" id="variantes-y-estados-visuales">
+<h2>7. Variantes y estados visuales</h2>
+
+<p class="lesson-note lesson-note--example">Botón con estados visuales:</p>
+
+<pre class="code-block"><code class="language-jsx">&lt;button
+    type=&quot;submit&quot;
+    disabled={loading}
+    className=&quot;bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:opacity-50&quot;
+&gt;
+    {loading ? &quot;Guardando...&quot; : &quot;Guardar&quot;}
+&lt;/button&gt;</code></pre>
+
+<p class="lesson-note lesson-note--key">hover: aplica la utilidad en la condición de hover. disabled: la aplica cuando el elemento está deshabilitado.</p>
+
+<p class="lesson-note lesson-note--warning">disabled:opacity-50 solo cambia la apariencia. La propiedad disabled={loading} es la que deshabilita realmente el botón.</p>
+
+<p class="lesson-note lesson-note--warning">disabled= opacity-50 no es la sintaxis de la variante de Tailwind.</p>
+
+<p class="lesson-note lesson-note--key">Un prefijo como sm: aplica una utilidad desde el punto de ruptura correspondiente hacia arriba, no exclusivamente a teléfonos.</p>
+
+<p class="lesson-note lesson-note--explanation">Las clases completas deben aparecer de forma reconocible en el código. Para una elección sencilla, puede utilizarse una expresión condicional con cadenas completas.</p>
+
+<p class="lesson-note lesson-note--example">Selección de clases:</p>
+
+<pre class="code-block"><code class="language-jsx">&lt;p className={error ? &quot;text-red-700&quot; : &quot;text-gray-800&quot;}&gt;
+    {message}
+&lt;/p&gt;</code></pre>
+
+<p class="lesson-note lesson-note--warning">Construir nombres parciales como text- seguido de una variable puede impedir que Tailwind detecte y genere las clases necesarias.</p>
+
+</section>
+
+<section class="lesson-section" id="que-estilos-retirar-al-cambiar-de-sistema">
+<h2>8. Qué estilos retirar al cambiar de sistema</h2>
+
+<p class="lesson-note lesson-note--explanation">Se pueden eliminar reglas de demostración que ya no se utilicen y retirar sus importaciones. Conviene comprobar primero qué reglas siguen dando formato a la página.</p>
+
+<p class="lesson-note lesson-note--warning">No debe borrarse la hoja que contiene @import &quot;tailwindcss&quot; ni su importación de entrada. Tailwind también necesita que su CSS llegue al navegador.</p>
+
+<p class="lesson-note lesson-note--key">CSS ordinario y Tailwind pueden coexistir. No es obligatorio eliminar todas las reglas propias para utilizar clases de utilidad.</p>
+
+</section>
+
+<section class="lesson-section" id="archivos-rutas-e-importaciones">
+<h2>9. Archivos, rutas e importaciones</h2>
+
+<p class="lesson-note lesson-note--explanation">Una ruta relativa se calcula desde el archivo que realiza la importación. ./ indica su carpeta y ../ sube un nivel.</p>
+
+<p class="lesson-note lesson-note--example">Si WishList.jsx está en src/components/wishlist y useApi.js en src/components/hooks, desde WishList se importa ../hooks/useApi.</p>
+
+<p class="lesson-note lesson-note--example">Si la utilidad está en src/services/api.js, desde src/components/wishlist/WishList.jsx se importa ../../services/api.</p>
+
+<p class="lesson-note lesson-note--warning">Un error Failed to resolve import apunta primero a la ruta, el nombre, las mayúsculas o la existencia del archivo. No demuestra por sí mismo un error interno en el hook.</p>
+
+<p class="lesson-note lesson-note--key">Un proyecto JavaScript puede utilizar .jsx. Un proyecto TypeScript utiliza habitualmente .tsx para componentes con JSX y .ts para módulos sin JSX. Los archivos que realmente importa la aplicación son los que determinan qué código se ejecuta.</p>
+
+</section>
+
+<section class="lesson-section" id="ejecutar-y-comprobar-vite">
+<h2>10. Ejecutar y comprobar Vite</h2>
+
+<p class="lesson-note lesson-note--example">Comandos desde la carpeta del proyecto:</p>
+
+<pre class="code-block"><code class="language-bash">npm install
+npm run dev</code></pre>
+
+<p class="lesson-note lesson-note--key">npm run dev ejecuta el script dev de package.json. La terminal debe situarse en la carpeta que contiene ese archivo.</p>
+
+<p class="lesson-note lesson-note--warning">ENOENT al buscar package.json suele indicar una carpeta incorrecta o un archivo ausente. No se arregla modificando App.</p>
+
+<p class="lesson-note lesson-note--explanation">Debe abrirse la dirección que indique la terminal. Si el puerto habitual está ocupado, Vite puede utilizar otro.</p>
+
+<p class="lesson-note lesson-note--key">Cambiar código fuente y verlo actualizado mediante Vite corresponde a la recarga de desarrollo y a Fast Refresh. Cambiar el estado durante el uso de la aplicación corresponde a las actualizaciones de React.</p>
+
+<p class="lesson-note lesson-note--important lesson-note--key">Que guardar un archivo no actualice el navegador no demuestra que useState esté funcionando mal.</p>
+
+</section>
+
+<section class="lesson-section" id="windows-wsl-y-vigilancia-de-archivos">
+<h2>11. Windows, WSL y vigilancia de archivos</h2>
+
+<p class="lesson-note lesson-note--explanation">Cuando el editor, los archivos y el servidor están en entornos distintos, los eventos de cambio de archivos pueden no llegar como se espera. Primero debe comprobarse que se edita y ejecuta la misma copia del proyecto.</p>
+
+<p class="lesson-note lesson-note--warning">/home/jonas/proyecto y /mnt/c/Users/PC/proyecto son ubicaciones distintas. Tener el mismo nombre de carpeta no implica que sean la misma aplicación.</p>
+
+<p class="lesson-note lesson-note--example">Configuración de vigilancia mediante sondeo:</p>
+
+<pre class="code-block"><code class="language-js">import { defineConfig } from &quot;vite&quot;;
+import react from &quot;@vitejs/plugin-react&quot;;
+import tailwindcss from &quot;@tailwindcss/vite&quot;;
+
+export default defineConfig({
+    plugins: [react(), tailwindcss()],
+    server: {
+        port: 3000,
+        watch: {
+            usePolling: true,
+        },
+    },
+});</code></pre>
+
+<p class="lesson-note lesson-note--key">usePolling comprueba periódicamente los cambios, en lugar de depender únicamente de eventos del sistema de archivos. Puede aumentar el uso de CPU.</p>
+
+<p class="lesson-note lesson-note--key">host: true hace que el servidor escuche en todas las interfaces. No repara por sí mismo la vigilancia de archivos y solo debe añadirse si se necesita ese acceso.</p>
+
+<p class="lesson-note lesson-note--explanation">Tras cambiar la configuración, reiniciar el servidor permite asegurar que la está utilizando. No debería ser necesario reiniciarlo después de cada cambio ordinario de un componente.</p>
+
+<p class="lesson-note lesson-note--warning">Una opción de configuración no corrige editar la copia equivocada, un archivo sin guardar o una pestaña conectada a otro servidor.</p>
+
+</section>
+
+<section class="lesson-section" id="react-developer-tools">
+<h2>12. React Developer Tools</h2>
+
+<p class="lesson-note lesson-note--explanation">La extensión permite examinar el árbol de componentes, sus props y su estado. Es útil para comprobar qué datos está utilizando realmente la interfaz.</p>
+
+<p class="lesson-note lesson-note--example">Comprobación con dos instancias de Counter:</p>
+
+<ol>
+<li class="lesson-note lesson-note--explanation">Abre la aplicación y las herramientas de desarrollo del navegador.</li>
+<li class="lesson-note lesson-note--explanation">Entra en la pestaña Components de React Developer Tools.</li>
+<li class="lesson-note lesson-note--explanation">Localiza las dos instancias de Counter.</li>
+<li class="lesson-note lesson-note--explanation">Selecciona la primera y consulta sus hooks y estado.</li>
+<li class="lesson-note lesson-note--explanation">Pulsa su botón y comprueba el cambio.</li>
+<li class="lesson-note lesson-note--explanation">Selecciona la segunda y comprueba que conserva su propio estado.</li>
+</ol>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Herramienta</th><th scope="col">Qué permite comprobar</th></tr></thead>
+<tbody>
+<tr><td>Components</td><td>Componentes, props y estado.</td></tr>
+<tr><td>Elements</td><td>DOM final y estilos aplicados.</td></tr>
+<tr><td>Console</td><td>Errores y mensajes de JavaScript.</td></tr>
+<tr><td>Network</td><td>Solicitudes, estados HTTP y respuestas.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="lesson-note lesson-note--warning">Tener los datos en el estado no garantiza que el JSX los utilice correctamente. Estas herramientas permiten localizar dónde se rompe el recorrido.</p>
+
+</section>
+
+<section class="lesson-section" id="codigo-fuente-y-archivos-generados">
+<h2>13. Código fuente y archivos generados</h2>
+
+<p class="lesson-note lesson-note--key">src contiene habitualmente el código fuente. public contiene recursos estáticos. package.json describe dependencias y scripts; package-lock.json fija las resoluciones de instalación.</p>
+
+<p class="lesson-note lesson-note--key">node_modules contiene dependencias instaladas; dist suele contener la compilación de producción; las carpetas de caché contienen resultados regenerables.</p>
+
+<p class="lesson-note lesson-note--warning">node_modules, dist y las cachés no sustituyen al código fuente y normalmente no deben incluirse al compartir una entrega de código. package-lock.json sí forma parte de una entrega reproducible.</p>
+
+</section>
+
+<section class="lesson-section" id="referencias-de-consulta">
+<h2>14. Referencias de consulta</h2>
+
+<ul>
+<li class="lesson-note lesson-note--explanation"><a href="https://tailwindcss.com/docs/installation/using-vite">Instalación de Tailwind con Vite</a>.</li>
+<li class="lesson-note lesson-note--explanation"><a href="https://vite.dev/config/server-options">Opciones del servidor de Vite</a>.</li>
+<li class="lesson-note lesson-note--explanation"><a href="https://react.dev/learn/react-developer-tools">React Developer Tools</a>.</li>
+</ul>
+
+</section>
+
+<nav aria-label="Continuar el bloque React"><ul class="lesson-index">
+  <li class="lesson-index__item">
+    <a class="lesson-index__link" href="./estado-formularios-efectos.html">
+      <strong>← Lección anterior</strong>
+      <span>Estado, formularios y efectos</span>
+    </a>
+  </li>
+  <li class="lesson-index__item">
+    <a class="lesson-index__link" href="./apis-reutilizacion-logica.html">
+      <strong>Siguiente lección →</strong>
+      <span>API y reutilización de lógica</span>
+    </a>
+  </li>
+</ul></nav>
+        <footer class="lesson-footer">Cuaderno Digital · React</footer>
+      </main>
+    </div>
+  </body>
+</html>
