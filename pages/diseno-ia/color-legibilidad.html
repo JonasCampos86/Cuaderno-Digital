@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Paletas, contraste, jerarquía y estados comprensibles para crear interfaces legibles." />
+    <title>Color que se lee y no satura | Cuaderno Digital</title>
+    <meta name="author" content="@JonasCampos86" />
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Diseño con IA</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de Color que se lee y no satura">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#menos-colores-mejor-definidos">Menos colores, mejor definidos</a>
+          <a href="#color-y-asociaciones">Color y asociaciones</a>
+          <a href="#base-marca-y-acentos">Base, marca y acentos</a>
+          <a href="#usar-el-color-para-reforzar-la-jerarquia">Usar el color para reforzar la jerarquía</a>
+          <a href="#contraste-que-el-texto-pueda-leerse">Contraste: que el texto pueda leerse</a>
+          <a href="#los-avisos-deben-entenderse-sin-depender-del-color">Los avisos deben entenderse sin depender del color</a>
+          <a href="#neutros-con-personalidad">Neutros con personalidad</a>
+          <a href="#explorar-y-comprobar-una-paleta">Explorar y comprobar una paleta</a>
+          <a href="#resumen-para-consultar">Resumen para consultar</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>Color que se lee y no satura</h1>
+          <p>Paletas, contraste, jerarquía y estados comprensibles para crear interfaces legibles.</p>
+        </header>
+<section class="lesson-section" id="introduccion"><h2>Introducción</h2>
+<p class="lesson-note lesson-note--explanation">El color ayuda a reconocer una marca, destacar acciones y distinguir estados. También puede dificultar la lectura cuando se utiliza sin una función clara. Después de decidir qué debe llamar la atención en cada pantalla, toca elegir colores que refuercen ese orden.</p>
+<p class="lesson-note lesson-note--important lesson-note--key"><strong>Idea central:</strong> usa el color con una intención reconocible y comprueba que la información pueda leerse y entenderse sin esfuerzo.</p>
+</section>
+<section class="lesson-section" id="menos-colores-mejor-definidos"><h2>Menos colores, mejor definidos</h2>
+<p class="lesson-note lesson-note--explanation">Una interfaz no necesita un color vivo para cada sección. Las superficies y los textos suelen apoyarse en tonos neutros, mientras que los colores más intensos aparecen en puntos concretos. Al repetirse con una función estable, esos colores resultan más fáciles de interpretar.</p>
+<p class="lesson-note lesson-note--key"><strong>Paleta:</strong> conjunto de colores que se emplea de forma coherente en una página o producto. No importa solo cuántos contiene, sino qué función cumple cada uno.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> si el botón principal usa siempre el color de marca y los enlaces secundarios son discretos, la persona puede reconocer qué acción tiene prioridad. Si cada botón importante aparece en un color distinto, esa relación deja de ser evidente.</p>
+<p class="lesson-note lesson-note--warning">«Usar pocos colores» es una orientación para controlar el ruido visual, no una prohibición de añadir los que hagan falta para gráficos, categorías o estados. Cada color adicional debe tener una razón comprensible.</p>
+</section>
+<section class="lesson-section" id="color-y-asociaciones"><h2>Color y asociaciones</h2>
+<p class="lesson-note lesson-note--explanation">Un color puede sugerir ciertas ideas según el contexto: rojo para una alerta, verde para una confirmación o azul para una imagen de calma y confianza. Estas asociaciones pueden orientar una elección inicial, pero el significado final depende del producto, del público y de las convenciones de la interfaz.</p>
+<p class="lesson-note lesson-note--key"><strong>Criterio:</strong> primero define qué quieres comunicar; después decide si el color elegido ayuda a hacerlo. Elegir un tono solo porque gusta no explica qué aporta al usuario.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> una tienda de plantas podría recurrir al verde para conectar con su tema, pero también podría usar otra identidad visual si los productos, el contenido y el resto de la página transmiten bien esa relación.</p>
+<p class="lesson-note lesson-note--warning">Los colores no provocan una emoción fija en todas las personas. Las asociaciones culturales son puntos de partida, no reglas psicológicas universales.</p>
+</section>
+<section class="lesson-section" id="base-marca-y-acentos"><h2>Base, marca y acentos</h2>
+<p class="lesson-note lesson-note--explanation">Una forma sencilla de organizar la paleta es asignar papeles a los colores en vez de escogerlos elemento por elemento.</p>
+<div class="lesson-table"><table><thead><tr><th scope="col">Papel</th><th scope="col">Para qué sirve</th><th scope="col">Uso orientativo</th></tr></thead><tbody><tr><td>Base neutra</td><td>Sostiene fondos, superficies y zonas de lectura.</td><td>Un fondo claro u oscuro con tonos relacionados.</td></tr><tr><td>Color de marca</td><td>Da identidad y señala elementos recurrentes.</td><td>Enlaces, detalles o acciones relevantes, según la interfaz.</td></tr><tr><td>Acentos de estado</td><td>Diferencian avisos y resultados cuando hace falta.</td><td>Error, advertencia o confirmación acompañados de texto.</td></tr></tbody></table></div>
+<p class="lesson-note lesson-note--explanation">El color de una acción principal y el de una alerta no tienen por qué ser el mismo. Un botón que invita a continuar cumple una función distinta de un aviso de error. Separar esas funciones evita que todas las zonas intensas signifiquen cosas diferentes a la vez.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> en un panel de almacén, el botón de «Añadir entrada» puede usar el color de marca. Un conflicto de instalación puede tener un acento de aviso y un título claro que explique el problema. No hace falta pintar de rojo todos los botones de la tarjeta.</p>
+<h3>La proporción 60/30/10</h3>
+<p class="lesson-note lesson-note--explanation">La presentación propone <strong>60 % de base tranquila, 30 % de apoyo y 10 % de color intenso</strong> como imagen para recordar que las áreas neutras suelen ocupar más espacio que los acentos. Puede ayudar a empezar una composición, pero no es una medición que haya que cumplir exactamente.</p>
+<p class="lesson-note lesson-note--explanation">Esta proporción describe <strong>cuánto protagonismo visual</strong> recibe cada zona; no asigna automáticamente un color a cada función. La base puede ocupar la mayor superficie, el color de marca aparecer en zonas de apoyo y destacar una acción principal, y los colores de aviso reservarse para los estados que necesiten comunicarse. Un aviso importante puede llamar la atención sin compartir el color del botón principal.</p>
+<p class="lesson-note lesson-note--key"><strong>Lo que sí importa:</strong> reservar suficiente espacio visual tranquilo para que los elementos prioritarios destaquen y mantener una relación coherente entre fondo, apoyo y acentos.</p>
+<p class="lesson-note lesson-note--warning">No fuerces un tercer color ni repartas porcentajes exactos si la página funciona mejor de otra manera. La cantidad de color depende del contenido y del propósito de cada pantalla.</p>
+</section>
+<section class="lesson-section" id="usar-el-color-para-reforzar-la-jerarquia"><h2>Usar el color para reforzar la jerarquía</h2>
+<p class="lesson-note lesson-note--explanation">Un color intenso llama más la atención cuando aparece poco y contrasta con su entorno. Sirve para acompañar una prioridad ya decidida mediante contenido, tamaño, posición y espacio. Si todos los botones y tarjetas compiten con la misma intensidad, el color deja de orientar.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> en una pantalla con «Comprar» y «Ver detalles», la acción principal puede llevar el tratamiento más destacado. La secundaria puede ser menos intensa sin desaparecer ni parecer desactivada.</p>
+<p class="lesson-note lesson-note--explanation">Si una pantalla contiene una incidencia importante, un acento de aviso puede atraer la mirada hacia ella. El texto debe explicar de qué se trata y qué se puede hacer; el color por sí solo no transmite esos detalles.</p>
+</section>
+<section class="lesson-section" id="contraste-que-el-texto-pueda-leerse"><h2>Contraste: que el texto pueda leerse</h2>
+<p class="lesson-note lesson-note--key"><strong>Contraste:</strong> diferencia visual entre el texto y su fondo. Cuanto menos se distinguen, más difícil resulta leer, sobre todo con tamaños pequeños, en pantallas móviles o bajo una luz intensa.</p>
+<p class="lesson-note lesson-note--explanation">Texto oscuro sobre fondo claro y texto claro sobre fondo oscuro pueden funcionar. Un gris muy tenue sobre un fondo parecido dificulta la lectura aunque parezca elegante en una pantalla grande. Al reducir el protagonismo de un texto secundario, conserva siempre una diferencia suficiente respecto al fondo.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> una descripción puede verse menos destacada que el título mediante peso y tamaño moderados; convertirla en gris casi blanco sobre blanco puede hacerla ilegible.</p>
+<p class="lesson-note lesson-note--explanation">Revisa las combinaciones reales de <strong>texto y fondo</strong>, incluidas las de botones, avisos y estados al pasar el cursor o seleccionar un elemento. Una vista previa ayuda a detectar problemas; un comprobador de contraste y la lectura en móvil aportan una comprobación más fiable que elegir solo a ojo.</p>
+<p class="lesson-note lesson-note--warning">No existe una regla que obligue a evitar siempre el negro o el blanco puros. Un gris muy oscuro o un blanco roto pueden resultar agradables, pero la elección debe conservar el contraste y la coherencia de la interfaz.</p>
+</section>
+<section class="lesson-section" id="los-avisos-deben-entenderse-sin-depender-del-color"><h2>Los avisos deben entenderse sin depender del color</h2>
+<p class="lesson-note lesson-note--explanation">El rojo, el naranja y el verde pueden ayudar a distinguir estados, pero no todas las personas los perciben igual. Añade una palabra que indique el estado y, si conviene, un icono cuyo significado sea claro. Así la información también se entiende cuando el color no se aprecia bien.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> «Conflicto de instalación» explica la incidencia incluso si no se ve el borde rojo de la tarjeta. «Instalación registrada» comunica una confirmación sin depender únicamente de un fondo verde.</p>
+<p class="lesson-note lesson-note--important lesson-note--key"><strong>Prueba útil:</strong> imagina la interfaz en blanco y negro. ¿Sigues pudiendo distinguir una incidencia, una confirmación y una acción principal por su texto y su presentación?</p>
+</section>
+<section class="lesson-section" id="neutros-con-personalidad"><h2>Neutros con personalidad</h2>
+<p class="lesson-note lesson-note--explanation">Los neutros no tienen que ser siempre grises puros. Un fondo casi blanco con un matiz cálido o un gris con un ligero matiz frío pueden dar un carácter más definido a la página. El efecto debe ser discreto: su función principal sigue siendo servir de soporte al contenido.</p>
+<p class="lesson-note lesson-note--warning">Cambiar el matiz de un gris es una posibilidad estética, no una solución automática. Comprueba igualmente cómo se relaciona con los demás colores y si el texto conserva buena legibilidad.</p>
+</section>
+<section class="lesson-section" id="explorar-y-comprobar-una-paleta"><h2>Explorar y comprobar una paleta</h2>
+<p class="lesson-note lesson-note--explanation"><strong>Coolors</strong> aparece en el material como herramienta para proponer combinaciones y anotar códigos de color. <strong>Realtime Colors</strong> permite visualizar colores sobre una página de ejemplo. Sirven para generar alternativas y observar cómo conviven los tonos; no deciden por sí solas si la paleta comunica bien ni garantizan que todo el texto sea accesible.</p>
+<p class="lesson-note lesson-note--key"><strong>Proceso de decisión:</strong> define la función de cada color, compara la paleta en una interfaz real, comprueba el contraste de cada combinación de texto y fondo y revisa cómo se percibe en móvil y con luz intensa.</p>
+<h3>Cómo pedir ayuda a una IA</h3>
+<p class="lesson-note lesson-note--explanation">Una indicación útil explica el papel de los colores y los límites del cambio. Después hay que revisar si la IA ha respetado las prioridades y si el texto sigue siendo legible.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo de indicación:</strong> «Propón una paleta para este panel con un fondo neutro, un color de marca para las acciones principales y acentos distintos para errores y advertencias. Mantén legibles todos los textos y acompaña cada aviso con una etiqueta, además del color».</p>
+</section>
+<section class="lesson-section" id="resumen-para-consultar"><h2>Resumen para consultar</h2>
+<p class="lesson-note lesson-note--key"><strong>Función:</strong> cada color debe ayudar a reconocer identidad, prioridad o estado.</p>
+<p class="lesson-note lesson-note--key"><strong>Jerarquía:</strong> reserva la mayor intensidad para pocos puntos y evita que todos compitan.</p>
+<p class="lesson-note lesson-note--key"><strong>Legibilidad:</strong> comprueba cada pareja de texto y fondo en condiciones reales.</p>
+<p class="lesson-note lesson-note--key"><strong>Avisos:</strong> explica el estado con palabras; el color actúa como apoyo.</p>
+<p class="lesson-note lesson-note--key"><strong>Coherencia:</strong> repite los mismos papeles de color en pantallas equivalentes.</p>
+<p class="lesson-note lesson-note--important lesson-note--key"><strong>Conclusión:</strong> una paleta eficaz organiza la información y permite leerla. Las proporciones y las asociaciones de colores ayudan a empezar; el objetivo de la página, la claridad de los estados y las pruebas de lectura determinan si la elección funciona.</p>
+</section>
+        <footer class="lesson-footer">Cuaderno Digital · Diseño con IA</footer>
+      </main>
+    </div>
+  </body>
+</html>
