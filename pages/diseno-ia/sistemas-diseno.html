@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sistemas de diseño, valores compartidos, componentes y criterios para trabajar con IA." />
+    <title>Tus normas de la casa | Cuaderno Digital</title>
+    <meta name="author" content="@JonasCampos86" />
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Diseño con IA</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de Tus normas de la casa">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#decidir-una-vez-y-reutilizar">Decidir una vez y reutilizar</a>
+          <a href="#que-guardar-en-el-sistema">Qué guardar en el sistema</a>
+          <a href="#dar-nombre-a-los-valores">Dar nombre a los valores</a>
+          <a href="#nombrar-por-funcion">Nombrar por función</a>
+          <a href="#construir-con-componentes">Construir con componentes</a>
+          <a href="#cambiar-desde-una-definicion-compartida">Cambiar desde una definición compartida</a>
+          <a href="#un-ejemplo-pequeno-de-manual">Un ejemplo pequeño de manual</a>
+          <a href="#trabajar-con-una-ia-usando-el-sistema">Trabajar con una IA usando el sistema</a>
+          <a href="#manuales-citados-en-el-material">Manuales citados en el material</a>
+          <a href="#comprobacion-final">Comprobación final</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>Tus normas de la casa</h1>
+          <p>Sistemas de diseño, valores compartidos, componentes y criterios para trabajar con IA.</p>
+        </header>
+<section class="lesson-section" id="introduccion"><h2>Introducción</h2>
+<p class="lesson-note lesson-note--explanation">Las decisiones sobre jerarquía, color, tipografía y espacio ganan utilidad cuando se reúnen y se aplican de forma consistente. Un sistema de diseño permite construir páginas con criterios compartidos y explicar a una IA qué decisiones debe respetar.</p>
+<p class="lesson-note lesson-note--important lesson-note--key"><strong>Idea central:</strong> guarda las decisiones con nombres claros, define piezas reutilizables y comprueba que las páginas se construyen realmente con ellas.</p>
+</section>
+<section class="lesson-section" id="decidir-una-vez-y-reutilizar"><h2>Decidir una vez y reutilizar</h2>
+<p class="lesson-note lesson-note--explanation">Elegir de nuevo el color, el tamaño y la separación de cada elemento aumenta el trabajo y facilita que aparezcan diferencias accidentales. Un repertorio pequeño de decisiones permite concentrarse en el contenido y en las necesidades de cada pantalla.</p>
+<p class="lesson-note lesson-note--key"><strong>Sistema de diseño:</strong> conjunto de criterios, valores y componentes reutilizables, acompañado de indicaciones sobre cuándo y cómo utilizarlos. Para un proyecto pequeño puede empezar como un documento breve y unas pocas piezas compartidas.</p>
+<p class="lesson-note lesson-note--warning">Un sistema reduce decisiones repetidas, pero no elimina el trabajo de diseño ni garantiza resultados correctos. Sus reglas deben revisarse cuando cambian las necesidades o se descubre que dificultan el uso.</p>
+</section>
+<section class="lesson-section" id="que-guardar-en-el-sistema"><h2>Qué guardar en el sistema</h2>
+<div class="lesson-table"><table><thead><tr><th scope="col">Área</th><th scope="col">Qué definir</th><th scope="col">Para qué sirve</th></tr></thead><tbody><tr><td>Colores</td><td>Fondos, texto, acciones y estados, con sus valores.</td><td>Mantener funciones reconocibles y combinaciones legibles.</td></tr><tr><td>Tipografía</td><td>Familias, niveles, pesos y altura de línea.</td><td>Repetir una jerarquía y una lectura coherentes.</td></tr><tr><td>Espaciado</td><td>Escala de medidas y usos orientativos.</td><td>Agrupar y separar sin improvisar cada hueco.</td></tr><tr><td>Componentes</td><td>Botones, tarjetas, campos, navegación y otras piezas necesarias.</td><td>Reutilizar su aspecto y comportamiento.</td></tr><tr><td>Criterios de uso</td><td>Cuándo corresponde cada opción y cómo se adapta.</td><td>Evitar aplicaciones incoherentes de las mismas piezas.</td></tr></tbody></table></div>
+<p class="lesson-note lesson-note--explanation">Empieza por lo que existe y se repite en el proyecto. El sistema puede crecer cuando aparezca una necesidad concreta; no hace falta definir todos los componentes imaginables desde el principio.</p>
+</section>
+<section class="lesson-section" id="dar-nombre-a-los-valores"><h2>Dar nombre a los valores</h2>
+<p class="lesson-note lesson-note--key"><strong>Valor de diseño con nombre o token:</strong> decisión almacenada mediante un identificador reutilizable, como <code>color-texto</code>, <code>tamano-titulo</code> o <code>espacio-mediano</code>, asociado a un valor concreto.</p>
+<p class="lesson-note lesson-note--explanation">El nombre facilita recordar y reutilizar la decisión. En lugar de copiar manualmente el mismo código de color por toda la web, los elementos utilizan una referencia compartida.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> <code>color-accion-principal</code> puede representar hoy un azul. Si todos los botones principales utilizan esa referencia, cambiar su valor permite actualizar su color desde un punto común.</p>
+<p class="lesson-note lesson-note--warning">Escribir un nombre en un manual no conecta automáticamente los elementos de la web. El cambio se propaga cuando la implementación utiliza realmente el valor compartido y no mantiene copias independientes o estilos que lo sobrescriben.</p>
+</section>
+<section class="lesson-section" id="nombrar-por-funcion"><h2>Nombrar por función</h2>
+<p class="lesson-note lesson-note--explanation">Un nombre como <code>boton-principal</code> conserva su sentido aunque cambie el color. En cambio, <code>boton-naranja</code> deja de describirlo bien si pasa a ser azul. Nombrar por función ayuda a explicar para qué se utiliza cada decisión.</p>
+<div class="lesson-table"><table><thead><tr><th scope="col">Nombre basado en aspecto</th><th scope="col">Nombre basado en función</th><th scope="col">Intención</th></tr></thead><tbody><tr><td>Botón naranja</td><td>Botón principal</td><td>Acción prioritaria dentro de un contexto.</td></tr><tr><td>Texto negro</td><td>Color de texto principal</td><td>Lectura del contenido principal.</td></tr><tr><td>Rojo de la caja</td><td>Color de error</td><td>Comunicar un problema junto con un mensaje.</td></tr></tbody></table></div>
+<p class="lesson-note lesson-note--explanation">En un sistema sencillo conviene priorizar nombres funcionales donde se toman decisiones de uso. También puede existir una paleta de valores básicos con nombres descriptivos; lo importante es distinguir el valor disponible de la función que se le asigna.</p>
+<h3>El ejemplo del modo claro y oscuro</h3>
+<p class="lesson-note lesson-note--explanation"><code>color-texto-principal</code> puede tener un valor oscuro en un tema claro y uno claro en un tema oscuro. La función permanece, mientras cambia el valor que la representa. También deben adaptarse fondos, superficies y estados relacionados.</p>
+<p class="lesson-note lesson-note--warning">Un modo oscuro no consiste únicamente en cambiar el texto de negro a blanco. Hay que revisar las combinaciones completas para conservar contraste, jerarquía y estados comprensibles.</p>
+</section>
+<section class="lesson-section" id="construir-con-componentes"><h2>Construir con componentes</h2>
+<p class="lesson-note lesson-note--key"><strong>Componente reutilizable:</strong> pieza definida para utilizarse en varios lugares, con una estructura, estilos y comportamiento compartidos. Cada uso puede recibir contenido diferente.</p>
+<p class="lesson-note lesson-note--explanation">Un botón compartido puede mostrar «Guardar» en una pantalla y «Continuar» en otra. La reutilización mantiene las reglas de presentación e interacción, mientras cada instancia recibe el texto y la acción que corresponden.</p>
+<p class="lesson-note lesson-note--explanation">En React, definir un componente y reutilizarlo con distintas props permite componer pantallas sin copiar toda su implementación. Las referencias compartidas de estilos permiten aplicar las decisiones visuales del sistema a esas piezas.</p>
+<p class="lesson-note lesson-note--warning">Reutilizar no equivale a pegar copias independientes ni a colocar una imagen de un botón. La ventaja aparece cuando los usos dependen de la misma definición. Aun así pueden surgir diferencias por variantes, contenido, contexto o estilos adicionales; hay que revisarlas.</p>
+<h3>Variantes con una razón</h3>
+<p class="lesson-note lesson-note--explanation">La consistencia no exige que todos los botones sean idénticos. Puede haber un botón principal, otro secundario y uno para acciones destructivas. Cada variante debe tener una función definida y repetirse de forma previsible.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> «Guardar cambios» y «Eliminar registro» pueden pertenecer al mismo sistema de botones y tener tratamientos distintos para comunicar sus consecuencias.</p>
+<p class="lesson-note lesson-note--important lesson-note--key">La regla útil es repetir soluciones para funciones equivalentes y hacer visibles las diferencias que tienen significado.</p>
+<h3>Variantes y estados son decisiones distintas</h3>
+<p class="lesson-note lesson-note--key"><strong>Variante:</strong> versión de un componente que responde a una función o nivel de prioridad, como botón principal, secundario o de acción destructiva.</p>
+<p class="lesson-note lesson-note--key"><strong>Estado:</strong> situación del componente durante su uso, como reposo, señalado con el ratón, con foco de teclado, pulsado, deshabilitado o cargando.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> un botón principal «Guardar» puede estar disponible, recibir el foco al navegar con teclado y pasar a un estado de carga mientras se guarda. Sigue siendo la variante principal en todos esos momentos.</p>
+<p class="lesson-note lesson-note--explanation">Documenta qué aspecto y comportamiento corresponden a cada estado necesario. La señal de foco permite localizar el elemento que se maneja con teclado; un estado deshabilitado debe corresponder a una acción que realmente no puede ejecutarse; un estado de carga debe comunicar que la operación está en curso.</p>
+</section>
+<section class="lesson-section" id="cambiar-desde-una-definicion-compartida"><h2>Cambiar desde una definición compartida</h2>
+<p class="lesson-note lesson-note--explanation">Los valores compartidos controlan decisiones concretas; los componentes reúnen varias de esas decisiones. Actualizar un valor puede afectar a muchas piezas, mientras que cambiar la definición de una tarjeta puede afectar a todas sus instancias.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo:</strong> modificar <code>espacio-interior-tarjeta</code> puede actualizar el margen interior de las tarjetas que lo utilizan. No debería cambiar la separación entre secciones si esa distancia tiene otra función y otra referencia.</p>
+<p class="lesson-note lesson-note--warning">Centralizar un cambio facilita aplicarlo, pero también amplía su alcance. Después revisa varias pantallas, contenidos largos y tamaños de dispositivo para comprobar que la mejora funciona en todos los usos afectados.</p>
+</section>
+<section class="lesson-section" id="un-ejemplo-pequeno-de-manual"><h2>Un ejemplo pequeño de manual</h2>
+<p class="lesson-note lesson-note--example"><strong>Panel de gestión de almacén:</strong></p>
+<div class="lesson-table"><table><thead><tr><th scope="col">Decisión</th><th scope="col">Regla de ejemplo</th></tr></thead><tbody><tr><td>Texto principal</td><td>Un color oscuro sobre las superficies claras definidas.</td></tr><tr><td>Acción principal</td><td>Tratamiento compartido para la acción prioritaria de cada contexto.</td></tr><tr><td>Incidencias</td><td>Acento de error acompañado de un título que explique el problema.</td></tr><tr><td>Tipografía</td><td>Una familia para el panel, con niveles definidos para títulos y párrafos.</td></tr><tr><td>Espaciado</td><td>Escala común, con menos distancia dentro de cada grupo que entre grupos.</td></tr><tr><td>Tarjeta de incidencia</td><td>Título, serie, explicación y acción «Revisar incidencia», con alineación y espacio interior compartidos.</td></tr></tbody></table></div>
+<h3>Del criterio al valor concreto</h3>
+<p class="lesson-note lesson-note--explanation">La tabla anterior describe funciones. La siguiente muestra cómo registrarlas con valores específicos. Es una propuesta didáctica para un tema claro, no una paleta definitiva del proyecto ni una validación de todas sus combinaciones.</p>
+<div class="lesson-table"><table><thead><tr><th scope="col">Nombre</th><th scope="col">Valor de ejemplo</th><th scope="col">Uso</th></tr></thead><tbody><tr><td><code>color-fondo-pagina</code></td><td><code>#F3F4F6</code></td><td>Fondo general.</td></tr><tr><td><code>color-superficie</code></td><td><code>#FFFFFF</code></td><td>Fondo de las tarjetas.</td></tr><tr><td><code>color-texto-principal</code></td><td><code>#1F2937</code></td><td>Texto sobre los fondos claros definidos.</td></tr><tr><td><code>color-accion-principal</code></td><td><code>#1D4ED8</code></td><td>Fondo del botón principal en reposo.</td></tr><tr><td><code>color-texto-sobre-accion</code></td><td><code>#FFFFFF</code></td><td>Texto dentro de ese botón.</td></tr><tr><td><code>color-error</code></td><td><code>#B91C1C</code></td><td>Mensajes de error sobre superficies claras, acompañados de una explicación.</td></tr><tr><td><code>familia-interfaz</code></td><td><code>Arial, sans-serif</code></td><td>Familia de texto del panel, con alternativa genérica.</td></tr><tr><td><code>tamano-texto</code></td><td><code>16 px</code></td><td>Texto normal como punto de partida.</td></tr><tr><td><code>interlineado-texto</code></td><td><code>1,5</code></td><td>Altura de línea equivalente a 1,5 veces el tamaño del texto.</td></tr><tr><td><code>tamano-titulo-seccion</code></td><td><code>24 px</code></td><td>Encabezados de secciones equivalentes.</td></tr><tr><td><code>espacio-corto</code></td><td><code>8 px</code></td><td>Separación entre piezas próximas del mismo grupo.</td></tr><tr><td><code>espacio-interior-tarjeta</code></td><td><code>24 px</code></td><td>Separación del contenido respecto al borde interior.</td></tr><tr><td><code>espacio-entre-tarjetas</code></td><td><code>32 px</code></td><td>Separación entre tarjetas.</td></tr></tbody></table></div>
+<p class="lesson-note lesson-note--explanation">Una tarjeta de incidencia utilizaría <code>color-superficie</code>, <code>color-texto-principal</code> y <code>espacio-interior-tarjeta</code>. Su botón «Revisar incidencia», si se define como principal en ese contexto, usaría <code>color-accion-principal</code> y <code>color-texto-sobre-accion</code>. Así queda explícita la conexión entre una pieza y los valores que la construyen.</p>
+<p class="lesson-note lesson-note--explanation">Para completar su definición se documentarían también el peso de sus textos, la forma del botón, sus estados y la adaptación al móvil. Comprueba las combinaciones reales de texto y fondo, la lectura y la interacción antes de adoptar estos valores en una interfaz. La IA no debería tener que adivinar qué significa «un color oscuro» en cada pantalla.</p>
+</section>
+<section class="lesson-section" id="trabajar-con-una-ia-usando-el-sistema"><h2>Trabajar con una IA usando el sistema</h2>
+<p class="lesson-note lesson-note--explanation">Entregar el manual junto con la petición reduce la necesidad de inventar colores, tamaños y piezas. Incluye sus valores, las funciones de las variantes y el resultado que buscas en la pantalla concreta.</p>
+<p class="lesson-note lesson-note--example"><strong>Ejemplo de indicación:</strong> «Construye esta pantalla con el sistema adjunto. Reutiliza sus componentes y valores. Conserva los mensajes y las acciones indicados. Si falta una variante necesaria, explica la necesidad y propón una ampliación antes de introducirla. Revisa el resultado en móvil y ordenador».</p>
+<p class="lesson-note lesson-note--warning">Las instrucciones no garantizan que la IA cumpla todas las reglas. Contrasta el resultado con el manual y revisa tanto la presentación como el comportamiento de las piezas.</p>
+<h3>Extraer un sistema de una web existente</h3>
+<p class="lesson-note lesson-note--explanation">La IA puede ayudar a inventariar colores, tipografías, tamaños, espacios y componentes, y señalar diferencias que merecen revisión. La precisión depende del acceso disponible: una captura permite observar el aspecto, pero no conocer con certeza todos los valores, estados y definiciones del código.</p>
+<p class="lesson-note lesson-note--key"><strong>Orden de trabajo:</strong> inventariar las decisiones actuales, distinguir diferencias intencionadas de incoherencias, proponer unificación y documentar las reglas elegidas antes de aplicarlas.</p>
+<p class="lesson-note lesson-note--warning">Dos azules parecidos no tienen que unificarse si cumplen funciones distintas. Del mismo modo, una variante de botón puede ser necesaria. Revisa el significado antes de eliminar diferencias por su parecido visual.</p>
+</section>
+<section class="lesson-section" id="manuales-citados-en-el-material"><h2>Manuales citados en el material</h2>
+<p class="lesson-note lesson-note--explanation">Estas direcciones aparecen como referencias de sistemas y guías de diseño. Su contenido puede evolucionar; sirven para observar cómo se documentan decisiones y componentes, sin necesidad de copiar su escala completa.</p>
+<div class="lesson-table"><table><thead><tr><th scope="col">Dirección</th><th scope="col">Qué observar</th></tr></thead><tbody><tr><td><a href="https://material.io/">Material Design</a></td><td>Organización de principios, componentes y reglas de uso.</td></tr><tr><td><a href="https://developer.apple.com/design/">Diseño de Apple</a></td><td>Guías sobre interacción y adaptación a distintos dispositivos.</td></tr><tr><td><a href="https://polaris.shopify.com/">Polaris de Shopify</a></td><td>Documentación de decisiones y piezas para interfaces de gestión.</td></tr><tr><td><a href="https://atlassian.design/">Atlassian Design System</a></td><td>Nombres funcionales, fundamentos y componentes.</td></tr></tbody></table></div>
+</section>
+<section class="lesson-section" id="comprobacion-final"><h2>Comprobación final</h2>
+<p class="lesson-note lesson-note--key"><strong>Valores:</strong> ¿cada decisión tiene nombre, valor y función definidos?</p>
+<p class="lesson-note lesson-note--key"><strong>Conexión:</strong> ¿las pantallas utilizan realmente las referencias y componentes compartidos?</p>
+<p class="lesson-note lesson-note--key"><strong>Variantes:</strong> ¿las diferencias responden a funciones reconocibles?</p>
+<p class="lesson-note lesson-note--key"><strong>Estados:</strong> ¿se distinguen y se comportan correctamente el foco, la pulsación, la carga y los demás estados necesarios?</p>
+<p class="lesson-note lesson-note--key"><strong>Cambios:</strong> ¿se han revisado los usos afectados, incluidos móvil y contenidos de distinta longitud?</p>
+<p class="lesson-note lesson-note--key"><strong>IA:</strong> ¿el resultado respeta el manual y comunica cualquier necesidad de ampliarlo?</p>
+<p class="lesson-note lesson-note--important lesson-note--key"><strong>Conclusión:</strong> un sistema pequeño y conectado con la implementación permite repetir buenas decisiones, corregirlas con menos trabajo y comunicar con precisión cómo debe construirse la interfaz. Su utilidad depende de aplicarlo y mantenerlo, además de escribirlo.</p>
+</section>
+        <footer class="lesson-footer">Cuaderno Digital · Diseño con IA</footer>
+      </main>
+    </div>
+  </body>
+</html>
