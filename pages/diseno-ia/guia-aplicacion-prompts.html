@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Guía práctica para aplicar criterios de diseño y trabajar con IA paso a paso." />
+    <title>Guía de aplicación y prompts | Cuaderno Digital</title>
+    <meta name="author" content="@JonasCampos86" />
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Diseño con IA</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de Guía de aplicación y prompts">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#antes-de-empezar">Antes de empezar</a>
+          <a href="#guardar-un-punto-de-partida-recuperable">Guardar un punto de partida recuperable</a>
+          <a href="#incorporar-el-sistema-al-proyecto">Incorporar el sistema al proyecto</a>
+          <a href="#diagnosticar-y-aplicar-por-etapas">Diagnosticar y aplicar por etapas</a>
+          <a href="#revisar-antes-de-cerrar">Revisar antes de cerrar</a>
+          <a href="#banco-de-prompts-por-tema">Banco de prompts por tema</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>Guía de aplicación y prompts</h1>
+          <p>Guía práctica para aplicar criterios de diseño y trabajar con IA paso a paso.</p>
+        </header>
+<section class="lesson-section" id="introduccion"><h2>Introducción</h2>
+<p class="lesson-note lesson-note--explanation">Este cierre reúne lo trabajado sobre jerarquía, color, tipografía, espacio y consistencia. Su aportación principal es un procedimiento para aplicar esas decisiones a una web existente con ayuda de una IA que pueda trabajar en sus archivos.</p>
+<p class="lesson-note lesson-note--important lesson-note--key"><strong>Criterio:</strong> conviene conservarlo como guía de consulta y secuencia de prompts. La teoría ya está desarrollada en los seis bloques anteriores.</p>
+</section>
+<section class="lesson-section" id="antes-de-empezar"><h2>Antes de empezar</h2>
+<p class="lesson-note lesson-note--key"><strong>Objetivo:</strong> define qué página vas a mejorar, a quién sirve y qué debe permitir entender o hacer. La revisión visual debe apoyar ese propósito.</p>
+<p class="lesson-note lesson-note--key"><strong>Material:</strong> prepara el proyecto, una forma de abrirlo y tu sistema de diseño con nombres, valores, componentes, variantes y estados. Una captura permite valorar el aspecto, pero no sustituye al código para comprobar cómo está construido.</p>
+<p class="lesson-note lesson-note--key"><strong>Referencia inicial:</strong> conserva una captura de ordenador y otra de móvil, con el contenido y las condiciones que usarás después para comparar.</p>
+<p class="lesson-note lesson-note--warning">Una IA puede proponer y aplicar cambios; debes revisar lo que ha hecho. Un archivo de instrucciones orienta su trabajo, pero no garantiza el cumplimiento de todas las reglas.</p>
+</section>
+<section class="lesson-section" id="guardar-un-punto-de-partida-recuperable"><h2>Guardar un punto de partida recuperable</h2>
+<p class="lesson-note lesson-note--explanation">Git registra versiones mediante commits. GitHub puede conservar una copia remota de esos commits cuando los subes. Guarda un punto de partida identificable antes de modificar el proyecto y conserva por separado cualquier archivo importante que no esté incluido en el repositorio.</p>
+<p class="lesson-note lesson-note--warning">Guardar en el editor, crear un commit y subirlo al remoto son acciones distintas. Git no registra automáticamente cada guardado del archivo. Tampoco todos los cambios subidos publican la web: eso depende de la configuración de despliegue y de la rama utilizada.</p>
+<p class="lesson-note lesson-note--example"><strong>Prompt de preparación:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Revisa el estado de este proyecto y explica cómo se ejecuta. Identifica los cambios locales existentes y los archivos relevantes para esta página. Prepara un punto de partida recuperable sin sobrescribir trabajo pendiente y dime qué ha quedado registrado y qué queda fuera. Conserva una referencia visual de ordenador y móvil para comparar después. No publiques cambios todavía.</blockquote>
+</section>
+<section class="lesson-section" id="incorporar-el-sistema-al-proyecto"><h2>Incorporar el sistema al proyecto</h2>
+<p class="lesson-note lesson-note--explanation">En un proyecto trabajado con Codex, <code>AGENTS.md</code> puede recoger instrucciones del proyecto y remitir a un manual de diseño. Mantén una referencia clara a las decisiones compartidas y comprueba qué instrucciones se aplican al directorio donde se trabaja. Otros asistentes pueden utilizar mecanismos diferentes.</p>
+<p class="lesson-note lesson-note--warning">No sustituyas instrucciones existentes a ciegas ni confundas el manual con su implementación. Los valores y componentes deben estar conectados al código para que los cambios se propaguen.</p>
+<p class="lesson-note lesson-note--example"><strong>Prompt para documentar las reglas:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Revisa las instrucciones existentes del proyecto e integra este sistema de diseño sin borrar reglas ajenas a esta tarea: [pega o adjunta el sistema]. Documenta sus nombres, valores, componentes, variantes y estados en un lugar claro y enlázalo desde las instrucciones aplicables. Identifica qué decisiones ya están implementadas y cuáles faltan. Si necesitas ampliar el sistema, explica primero la función que falta.</blockquote>
+</section>
+<section class="lesson-section" id="diagnosticar-y-aplicar-por-etapas"><h2>Diagnosticar y aplicar por etapas</h2>
+<p class="lesson-note lesson-note--explanation">El orden propuesto es: diagnóstico, jerarquía, color, tipografía, espacio y consistencia. Revisa el resultado al terminar cada etapa. Una etapa puede afectar a varias propiedades: por ejemplo, la jerarquía puede necesitar tamaños distintos. Lo importante es delimitar el objetivo y entender sus efectos.</p>
+<p class="lesson-note lesson-note--warning">Un rediseño cambia la presentación. Refactorizar consiste en reorganizar la implementación conservando su comportamiento observable; no es un nombre general para cualquier mejora gradual. Trabajar en pasos pequeños facilita detectar problemas, pero no elimina el riesgo de introducirlos.</p>
+<h3>1. Diagnóstico</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Analiza esta página y su objetivo: [objetivo y público]. Revisa jerarquía, color, tipografía, espacio y consistencia. Señala problemas concretos y su efecto sobre la comprensión o el uso. Distingue lo comprobado de lo que solo puedes inferir y prioriza los cambios. Propón un plan breve antes de editar.</blockquote>
+<p class="lesson-note lesson-note--key"><strong>Qué revisar:</strong> que el diagnóstico explique qué falla y por qué, y que no trate una preferencia estética como un error universal.</p>
+<h3>2. Jerarquía</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Aplica la etapa de jerarquía siguiendo el plan y el sistema del proyecto. Prioriza [mensaje o acción] en esta pantalla. Ajusta la disposición y el énfasis necesarios, agrupa lo relacionado y conserva las funciones y la información necesaria para decidir. Explica los cambios y muestra el resultado antes de continuar con la siguiente etapa.</blockquote>
+<p class="lesson-note lesson-note--key"><strong>Qué revisar:</strong> qué se percibe primero, si coincide con la tarea y si las acciones y condiciones importantes siguen encontrándose.</p>
+<h3>3. Color</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Aplica la paleta del sistema a esta página utilizando sus referencias compartidas. Distingue acciones principales, secundarias y destructivas, además de avisos y confirmaciones. Comprueba el contraste de las combinaciones reales de texto y fondo, incluidos los estados necesarios. Acompaña los estados con mensajes comprensibles sin depender solo del color. Indica qué has podido verificar.</blockquote>
+<p class="lesson-note lesson-note--key"><strong>Qué revisar:</strong> lectura, significado de los colores y diferencias entre una acción y un aviso. El reparto 60/30/10 es orientativo.</p>
+<h3>4. Tipografía</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Aplica las familias y los niveles tipográficos del sistema. Revisa tamaño, peso, longitud de línea y altura de línea con el contenido real en móvil y ordenador. Mantén una pauta para funciones equivalentes y comprueba títulos largos, párrafos, menús y botones. Señala cualquier necesidad que el sistema actual no resuelva.</blockquote>
+<p class="lesson-note lesson-note--key"><strong>Qué revisar:</strong> lectura cómoda, niveles distinguibles y ausencia de texto cortado o superpuesto. No impongas tres tamaños si el contenido requiere otra escala coherente.</p>
+<h3>5. Espacio y alineación</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Ajusta los espacios con la escala del sistema: proximidad dentro de los grupos, mayor separación entre grupos y márgenes interiores cómodos. Organiza los elementos mediante ejes de alineación claros. Revisa los párrafos centrados y conserva el centrado donde ayude a la composición. Adapta las medidas al móvil según el contenido, sin reducirlas todas automáticamente a la mitad.</blockquote>
+<p class="lesson-note lesson-note--key"><strong>Qué revisar:</strong> pertenencia de cada etiqueta, dato y acción; separación entre secciones; aire respecto a los bordes. Los múltiplos de 8 son una herramienta de coherencia, no una obligación universal.</p>
+<h3>6. Consistencia y reutilización</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Revisa la implementación y conecta los usos equivalentes con los valores y componentes compartidos. Sustituye duplicaciones accidentales y valores sueltos cuando corresponda. Conserva las variantes que comuniquen funciones distintas y los estados de interacción necesarios. Explica cualquier diferencia que mantengas y comprueba que las acciones sigan funcionando.</blockquote>
+<p class="lesson-note lesson-note--key"><strong>Qué revisar:</strong> que se reutilicen definiciones reales, que guardar y eliminar no se unifiquen por su parecido y que los estados mantengan sentido.</p>
+</section>
+<section class="lesson-section" id="revisar-antes-de-cerrar"><h2>Revisar antes de cerrar</h2>
+<p class="lesson-note lesson-note--example"><strong>Prompt final:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Compara el antes y el después con el mismo contenido y los mismos tamaños de pantalla. Revisa los cinco criterios de diseño y comprueba navegación, enlaces, formularios y acciones afectadas. Revisa el uso con teclado y la interacción táctil cuando sean aplicables. Ejecuta las comprobaciones pertinentes del proyecto. Resume lo verificado, los problemas pendientes y las limitaciones de la revisión. Documenta cualquier cambio aprobado del sistema.</blockquote>
+<p class="lesson-note lesson-note--explanation">Una captura demuestra un aspecto en un momento concreto; no demuestra que funcionen formularios, navegación o estados. La comparación debe incluir tanto presentación como uso.</p>
+<p class="lesson-note lesson-note--key"><strong>Cierre de cada etapa:</strong> si funciona, conserva un punto recuperable; si falla, corrige el problema antes de acumular más cambios. Revisa también los archivos modificados para detectar cambios ajenos al objetivo.</p>
+<p class="lesson-note lesson-note--key"><strong>Publicación:</strong> comprueba el procedimiento de despliegue del proyecto antes de subir cambios a una rama que pueda activar una publicación. Una vista previa permite revisar el resultado antes de llevarlo a la web pública.</p>
+<p class="lesson-note lesson-note--important lesson-note--key"><strong>Resultado esperado:</strong> una web que cumple mejor su objetivo y un sistema actualizado que permite continuar trabajando con las mismas reglas. Los prompts orientan el proceso; las comprobaciones determinan cuándo está terminado.</p>
+</section>
+<section class="lesson-section" id="banco-de-prompts-por-tema"><h2>Banco de prompts por tema</h2>
+<p class="lesson-note lesson-note--explanation">Estos prompts están listos para copiar y completar con el contenido de tu proyecto. Antes de utilizarlos, consulta las aclaraciones del final y las indicaciones del paso a paso.</p>
+<h3>Jerarquía</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt 1:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Este es el texto de la página principal de mi web: [pega aquí tu texto]. Hazme tres versiones en HTML de esta misma página. En la primera, que lo más destacado sea el titular. En la segunda, que lo más destacado sea el botón. En la tercera, que lo más destacado sea la imagen del producto. No cambies el contenido, solo el orden de importancia.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 2:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Deja el titular como está y baja el volumen de todo lo demás: haz el texto de apoyo más pequeño y de un gris más suave, y quítale color a los botones secundarios.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 3:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Usa solo tres tamaños de letra en toda la página: uno grande para los títulos, uno mediano para los subtítulos y uno pequeño para el texto normal. Que el salto entre ellos se note bien.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 4:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Agrupa lo que va junto: deja poco hueco dentro de cada grupo y mucho hueco entre grupos distintos. Y recorta todos los textos a la mitad de palabras sin perder el significado.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 5:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Mírala como si fueras alguien que entra por primera vez y solo la ve dos segundos. Dime qué es lo primero que ve y qué tres cosas están robando la atención al titular.</blockquote>
+<h3>Tipografía y logotipo</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt 1:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Recomiéndame una pareja de letras que combine bien para mi web, que trata de [tema] y quiero que transmita [sensación]. Que sean claramente distintas: una para títulos, otra para texto. Dame también la opción de usar solo una.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 2:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Ajusta el texto para que se lea cómodo: tamaño generoso, líneas que no crucen toda la pantalla, y algo más de aire entre renglones. Usa comillas curvas, no rectas.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 3:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Usa solo tres tamaños de letra en toda la página: uno grande para títulos, uno mediano para subtítulos y uno pequeño para el texto. Que se repitan siempre igual.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 4:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Crea un logo sencillo solo con el nombre de mi marca, [nombre], con una letra elegante que pegue con mi web. Dámelo en un archivo que no se vea borroso al agrandarlo.</blockquote>
+<h3>Espacio y alineación</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt 1:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Dale mucho más espacio a mi página: más hueco alrededor de cada elemento, más separación entre secciones y márgenes cómodos a los lados. Pásate de espacio antes que quedarte corto.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 2:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Usa un sistema de espaciado basado en múltiplos de 8 (8, 16, 24, 32, 48, 64) para todos los huecos, márgenes y separaciones. Nada de valores sueltos como 13 o 19.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 3:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Aplica la regla de dentro menos que fuera: poco espacio entre las cosas que forman un grupo, mucho más entre grupos distintos.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 4:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Alinea todo a la izquierda, que títulos, textos y botones empiecen en la misma línea vertical. Deja de centrar los textos largos.</blockquote>
+<h3>Sistema de diseño</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt 1:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Mira mi web entera y hazme un resumen de todas mis decisiones de diseño: colores, letras, tamaños y huecos. Júntalos en un solo sitio y ponle un nombre a cada uno según su papel (por ejemplo 'color-principal', 'color-de-peligro', 'hueco-mediano'), no según su aspecto.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 2:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Busca incoherencias en mi web: colores casi iguales que debería unificar, botones que no son idénticos entre sí, tamaños de letra parecidos pero distintos. Propónme una única versión de cada cosa.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 3:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Define mis piezas reutilizables (el botón, la tarjeta, la cabecera, cada sección) una sola vez, y monta las páginas usando siempre esas mismas piezas.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 4:</strong></p>
+<blockquote class="lesson-note lesson-note--example">A partir de ahora, cuando te pida cualquier cosa para mi web, usa SOLO este sistema: [pega aquí tus colores, letras, huecos y piezas con sus nombres]. No inventes colores, letras ni huecos nuevos. Si algo no encaja con el sistema, dímelo en vez de saltártelo.</blockquote>
+<h3>Aplicación paso a paso</h3>
+<p class="lesson-note lesson-note--example"><strong>Prompt 1:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Guarda este sistema de diseño como las normas fijas de mi proyecto y respétalo siempre: [pega tus colores, letras, huecos y piezas con sus nombres]. No inventes colores, letras ni huecos que no estén aquí.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 2:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Aplica solo un cambio: reordena mi página para que en cada pantalla haya una sola cosa que mande y destaque, y baja el volumen de todo lo demás. No toques todavía colores ni letras.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 3:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Ahora aplica solo mis colores del sistema, con mucho neutro, algo de color de apoyo y un chispazo de color fuerte reservado al botón principal. Comprueba que todo el texto se lee con buen contraste.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 4:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Ahora aplica solo mis letras del sistema, con tres tamaños, líneas que no crucen toda la pantalla y aire cómodo entre renglones.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 5:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Ahora dale aire usando solo huecos múltiplos de 8, con poco hueco dentro de cada grupo y mucho entre grupos, alinea todo a la izquierda y deja de centrar los textos largos.</blockquote>
+<p class="lesson-note lesson-note--example"><strong>Prompt 6:</strong></p>
+<blockquote class="lesson-note lesson-note--example">Por último, unifica toda la web: que todos los botones sean idénticos y todo salga de mis piezas. Luego mírala como alguien que entra por primera vez y dime qué mejorarías.</blockquote>
+<h3>Aclaraciones para utilizar estos prompts</h3>
+<p class="lesson-note lesson-note--warning"><strong>Jerarquía y texto:</strong> tres tamaños y recortar a la mitad son propuestas de partida. Conserva información necesaria y usa los niveles que requiera el contenido. Comprueba que suavizar un gris no vuelva ilegible el texto.</p>
+<p class="lesson-note lesson-note--warning"><strong>Tipografía:</strong> no todas las parejas deben ser radicalmente distintas. Para un logotipo ampliable, pide un SVG realmente vectorial y comprueba su lectura y su exportación.</p>
+<p class="lesson-note lesson-note--warning"><strong>Espacio:</strong> los múltiplos de 8 y la alineación izquierda son herramientas, no reglas universales. Mantén el centrado cuando tenga una función clara y adapta los espacios al dispositivo.</p>
+<p class="lesson-note lesson-note--warning"><strong>Consistencia:</strong> unifica diferencias accidentales, conservando variantes y estados con significado. Todos los botones no tienen que ser idénticos.</p>
+<p class="lesson-note lesson-note--warning"><strong>IA y contexto:</strong> facilita el contenido, el sistema y los archivos o imágenes necesarios. La IA debe indicar qué puede observar y verificar; no puede evaluar fielmente una página a la que no tiene acceso. Guardar instrucciones no garantiza que se cumplan sin revisión.</p>
+</section>
+        <footer class="lesson-footer">Cuaderno Digital · Diseño con IA</footer>
+      </main>
+    </div>
+  </body>
+</html>
