@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Modelos, migraciones y primeros registros con Django y SQLite." />
+    <title>Modelos I: de una clase de Python a tus primeros datos | Cuaderno Digital</title>
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Django</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de Modelos I: de una clase de Python a tus primeros datos">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#primero-separar-estructura-y-datos">1. Primero, separar estructura y datos</a>
+          <a href="#leer-el-modelo-como-una-descripcion">2. Leer el modelo como una descripción</a>
+          <a href="#que-significan-las-opciones-del-modelo">3. Qué significan las opciones del modelo</a>
+          <a href="#identificar-una-persona-id-clave-principal-y-dni-unico">4. Identificar una persona: <code>id</code>, clave principal y DNI único</a>
+          <a href="#situar-el-modelo-dentro-del-proyecto">5. Situar el modelo dentro del proyecto</a>
+          <a href="#el-puente-entre-el-codigo-y-la-base-las-migraciones">6. El puente entre el código y la base: las migraciones</a>
+          <a href="#de-person-a-una-persona-guardada">7. De <code>Person</code> a una persona guardada</a>
+          <a href="#ver-los-datos-con-sqlite-en-vs-code">8. Ver los datos con SQLite en VS Code</a>
+          <a href="#reconocer-errores-frecuentes">9. Reconocer errores frecuentes</a>
+          <a href="#referencia-rapida-de-comandos">10. Referencia rápida de comandos</a>
+          <a href="#ponlo-en-practica">11. Ponlo en práctica</a>
+          <a href="#para-consultar-claves-y-migraciones">12. Para consultar: claves y migraciones</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>Modelos I: de una clase de Python a tus primeros datos</h1>
+          <p>Modelos, migraciones y primeros registros con Django y SQLite.</p>
+        </header>
+<section class="lesson-section" id="introduccion">
+<h2>Introducción</h2>
+
+<p class="lesson-note lesson-note--explanation">Un recorrido por los modelos, las migraciones y la creación de registros en Django, construido a partir del proyecto de ejemplo <code>agenda_demo</code> y de su modelo <code>Person</code>.</p>
+
+<p class="lesson-note lesson-note--explanation">Al terminar podrás definir un modelo, crear su tabla con las migraciones y comprobar que el primer registro quedó guardado en SQLite. Los nombres, edades y valores de <code>dni</code> de los ejemplos son ficticios. Identificadores como <code>DEMO0001A</code> son valores de prueba y no representan documentos reales.</p>
+
+</section>
+
+<section class="lesson-section" id="primero-separar-estructura-y-datos">
+<h2>1. Primero, separar estructura y datos</h2>
+
+<p class="lesson-note lesson-note--explanation">Imagina que quieres guardar personas. Antes de introducir a Clara, Alba o Nicolás, necesitas decidir qué información compartirán todos los registros: nombre, apellido, edad y DNI. Esa decisión describe la <strong>estructura</strong>.</p>
+
+<p class="lesson-note lesson-note--explanation">Después introduces valores concretos: Clara, Vega, 29 y <code>DEMO0001A</code>. Esos valores son los <strong>datos</strong> de una persona.</p>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave:</strong> El modelo describe qué información se guarda; los registros contienen la información concreta que has guardado.</blockquote>
+
+<p class="lesson-note lesson-note--example">Esta tabla de ejemplo permite ver ambas cosas:</p>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">id</th><th scope="col">first_name</th><th scope="col">last_name</th><th scope="col">age</th><th scope="col">dni</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Clara</td><td>Vega</td><td>29</td><td>DEMO0001A</td></tr>
+<tr><td>2</td><td>Alba</td><td>Pardo</td><td>34</td><td>DEMO0002B</td></tr>
+<tr><td>3</td><td>Nicolás</td><td>Molina</td><td>18</td><td>DEMO0003C</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--explanation">Los encabezados indican qué se almacena; cada fila contiene una persona. Hay cinco columnas y tres registros. Las edades 29, 34 y 18 pertenecen a los datos: añadir otra persona no requiere añadir otra columna ni cambiar el modelo.</p>
+
+<h3>El vocabulario necesario</h3>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Concepto</th><th scope="col">Significado en este ejercicio</th></tr></thead>
+<tbody>
+<tr><td>Base de datos</td><td>El conjunto de tablas y datos que SQLite guarda en el archivo local <code>db.sqlite3</code>.</td></tr>
+<tr><td>Tabla</td><td>Una estructura organizada en columnas y filas. La correspondiente a <code>Person</code> se llama, por defecto, <code>contactos_person</code>.</td></tr>
+<tr><td>Campo</td><td>Una información definida en el modelo, como <code>first_name</code>; en este modelo corresponde a una columna.</td></tr>
+<tr><td>Registro</td><td>Una fila guardada: por ejemplo, la persona con <code>id</code> 1.</td></tr>
+<tr><td>Modelo</td><td>La clase de Django que define los campos y permite trabajar con esos datos desde Python.</td></tr>
+<tr><td>Instancia</td><td>Un objeto concreto de esa clase. Una instancia guardada representa un registro de la tabla.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--warning">Una instancia puede existir en Python sin estar guardada todavía. Más adelante veremos que <code>objects.create()</code> reúne ambas acciones: construirla y guardarla.</p>
+
+</section>
+
+<section class="lesson-section" id="leer-el-modelo-como-una-descripcion">
+<h2>2. Leer el modelo como una descripción</h2>
+
+<p class="lesson-note lesson-note--explanation">Un modelo es una clase de Python que hereda de <code>models.Model</code>. Esa herencia proporciona a Django la base para reconocer sus campos y trabajar con la base de datos. <a href="https://docs.djangoproject.com/en/6.1/topics/db/models/">Referencia: modelos de Django</a>.</p>
+
+<p class="lesson-note lesson-note--key">Este es el modelo de <code>contactos/models.py</code> en la agenda de ejemplo:</p>
+
+<pre class="code-block"><code class="language-python">from django.db import models
+
+class Person(models.Model):
+    first_name = models.CharField(
+        &quot;Nombre&quot;,
+        max_length=30
+    )
+
+    last_name = models.CharField(
+        &quot;Apellido&quot;,
+        max_length=30
+    )
+
+    age = models.IntegerField(
+        &quot;Edad&quot;,
+        default=18,
+        help_text=&quot;Ingrese la edad de la persona&quot;
+    )
+
+    dni = models.CharField(
+        verbose_name=&quot;DNI&quot;,
+        max_length=9,
+        unique=True,
+    )</code></pre>
+
+<p class="lesson-note lesson-note--explanation">La importación permite utilizar los tipos de campo mediante <code>models</code>. La clase <code>Person</code> describe una persona, y cada atributo declara una parte de su información.</p>
+
+<p class="lesson-note lesson-note--explanation">En esta definición, <code>first_name</code> todavía no contiene el texto <code>&quot;Clara&quot;</code>: contiene la declaración de un campo. El valor concreto aparecerá en cada instancia de <code>Person</code>.</p>
+
+<h3>Tipo de campo y opciones: dos decisiones diferentes</h3>
+
+<p class="lesson-note lesson-note--key">Observa esta parte del modelo:</p>
+
+<pre class="code-block"><code class="language-python">age = models.IntegerField(
+    &quot;Edad&quot;,
+    default=18,
+    help_text=&quot;Ingrese la edad de la persona&quot;
+)</code></pre>
+
+<p class="lesson-note lesson-note--explanation"><code>IntegerField</code> responde a «¿qué clase de dato almaceno?»: un entero. Las opciones responden a otras preguntas: cómo se presenta ese campo y qué valor recibe cuando se omite.</p>
+
+<p class="lesson-note lesson-note--example">Al leerlo completo: «la persona tiene un campo llamado <code>age</code>, de tipo entero, con la etiqueta Edad, un valor predeterminado de 18 y un texto de ayuda».</p>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave:</strong> El tipo de campo define la clase de información; sus opciones ajustan su comportamiento o su presentación.</blockquote>
+
+<h3>Cuatro tipos de campo</h3>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Tipo y sintaxis orientativa</th><th scope="col">Qué representa</th><th scope="col">Ejemplo o alcance</th></tr></thead>
+<tbody>
+<tr><td><code>models.CharField(max_length=30)</code></td><td>Texto de longitud limitada.</td><td>El nombre y el apellido de <code>Person</code>.</td></tr>
+<tr><td><code>models.IntegerField(default=18)</code></td><td>Un número entero.</td><td>La edad de una persona.</td></tr>
+<tr><td><code>models.DateField()</code></td><td>Una fecha, sin la hora.</td><td>Una fecha de nacimiento. Se introduce como referencia para más adelante.</td></tr>
+<tr><td><code>models.ForeignKey(Person, on_delete=models.CASCADE)</code></td><td>Una relación con otro modelo.</td><td>Varios registros de otro modelo podrían apuntar a una misma persona. Es una primera aproximación a las relaciones.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--explanation">La última fila muestra sintaxis orientativa, fuera del modelo <code>Person</code> del ejemplo. <code>Person</code> indica el modelo relacionado; <code>on_delete</code> establece qué ocurre al borrar el objeto al que se apunta. En este ejemplo, <code>CASCADE</code> hace que se borren también los registros que lo referencian mediante esa relación.</p>
+
+<p class="lesson-note lesson-note--warning"><code>DateField</code> y <code>ForeignKey</code> quedan aquí como una primera referencia. No necesitas desarrollar ahora un segundo modelo ni estudiar las distintas políticas de borrado.</p>
+
+<p class="lesson-note lesson-note--explanation">El DNI se almacena como texto: es un identificador que incluye una letra, no una cantidad con la que se hagan operaciones aritméticas.</p>
+
+</section>
+
+<section class="lesson-section" id="que-significan-las-opciones-del-modelo">
+<h2>3. Qué significan las opciones del modelo</h2>
+
+<p class="lesson-note lesson-note--explanation">Las opciones se escriben dentro del campo al que afectan. Algunas describen reglas de los datos; otras aportan etiquetas o ayuda para las interfaces generadas por Django.</p>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Opción</th><th scope="col">Significado</th><th scope="col">En el ejemplo</th></tr></thead>
+<tbody>
+<tr><td><code>max_length</code></td><td>Establece la longitud máxima del texto para la validación del campo.</td><td><code>max_length=30</code> en nombre y apellido; <code>max_length=9</code> en DNI.</td></tr>
+<tr><td><code>default</code></td><td>Proporciona un valor al crear una instancia si no se indica ese campo.</td><td><code>default=18</code> para <code>age</code>.</td></tr>
+<tr><td><code>help_text</code></td><td>Aporta un texto de ayuda para el campo, visible en formularios generados a partir del modelo.</td><td><code>help_text=&quot;Ingrese la edad de la persona&quot;</code>.</td></tr>
+<tr><td><code>verbose_name</code></td><td>Define una etiqueta legible para las personas.</td><td><code>verbose_name=&quot;DNI&quot;</code>.</td></tr>
+<tr><td><code>unique=True</code></td><td>Exige que el valor del campo sea único entre los registros de la tabla.</td><td>Dos personas no pueden guardar el mismo valor de <code>dni</code>.</td></tr>
+<tr><td><code>primary_key=True</code></td><td>Designa el campo que identifica de manera principal cada registro.</td><td>Se podría declarar en <code>dni</code>. El modelo del ejemplo utiliza el <code>id</code> automático.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--explanation">Puedes consultar las definiciones en la <a href="https://docs.djangoproject.com/en/6.1/ref/models/fields/">referencia oficial de campos</a>.</p>
+
+<h3>El valor predeterminado: cuándo entra en juego</h3>
+
+<p class="lesson-note lesson-note--example">En la tabla de ejemplo, Alba tiene 34 años. Al indicar <code>age=34</code>, Django conserva esa edad.</p>
+
+<p class="lesson-note lesson-note--example">Nicolás aparece con 18 años. Al crearlo sin <code>age</code>, Django le asignaría ese valor. Indicar <code>age=18</code> de forma explícita produce la misma fila.</p>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave:</strong> <code>default=18</code> proporciona un valor cuando se omite la edad; no significa que la edad mínima permitida sea 18.</blockquote>
+
+<h3>Nombre de código y etiqueta visible</h3>
+
+<p class="lesson-note lesson-note--key">Estas dos declaraciones expresan la misma etiqueta para ese campo:</p>
+
+<pre class="code-block"><code class="language-python">first_name = models.CharField(&quot;Nombre&quot;, max_length=30)</code></pre>
+
+<pre class="code-block"><code class="language-python">first_name = models.CharField(verbose_name=&quot;Nombre&quot;, max_length=30)</code></pre>
+
+<p class="lesson-note lesson-note--explanation">En <code>CharField</code>, el primer argumento posicional puede ser <code>verbose_name</code>. Por eso <code>&quot;Nombre&quot;</code> funciona como etiqueta aunque no escribas el nombre del argumento.</p>
+
+<p class="lesson-note lesson-note--explanation">El campo sigue llamándose <code>first_name</code> en el código y, por defecto, en la columna. La etiqueta <code>&quot;Nombre&quot;</code> sirve para mostrarlo de manera legible; no renombra el campo.</p>
+
+<p class="lesson-note lesson-note--warning">Esta regla no debe aplicarse a ciegas a todos los tipos. En <code>ForeignKey</code>, el primer argumento identifica el modelo relacionado; una etiqueta se puede proporcionar mediante <code>verbose_name=</code>.</p>
+
+<h3>Lo que estas opciones no comprueban por sí solas</h3>
+
+<ul>
+<li class="lesson-note lesson-note--warning"><code>help_text</code> informa; no convierte la frase escrita en una regla de validación.</li>
+<li class="lesson-note lesson-note--warning"><code>max_length=9</code> establece un máximo, pero no exige exactamente nueve caracteres ni comprueba la letra del DNI.</li>
+<li class="lesson-note lesson-note--warning"><code>unique=True</code> controla la repetición del valor; no comprueba que el documento sea válido.</li>
+<li class="lesson-note lesson-note--warning">SQLite no impone por sí mismo el límite de <code>CharField</code> como una restricción de longitud. Tampoco debes asumir que guardar desde la shell ejecuta automáticamente toda la validación del modelo.</li>
+</ul>
+
+<p class="lesson-note lesson-note--explanation">Estos matices evitan interpretar las opciones como comprobaciones que no has definido. Para ampliar este punto, consulta la <a href="https://docs.djangoproject.com/en/6.1/ref/models/instances/#validating-objects">referencia sobre validación de instancias</a>.</p>
+
+</section>
+
+<section class="lesson-section" id="identificar-una-persona-id-clave-principal-y-dni-unico">
+<h2>4. Identificar una persona: <code>id</code>, clave principal y DNI único</h2>
+
+<p class="lesson-note lesson-note--explanation">En la tabla aparecen dos datos que no se repiten: <code>id</code> y <code>dni</code>. Ambos pueden ser únicos, pero cumplen papeles distintos.</p>
+
+<h3>La clave principal automática</h3>
+
+<p class="lesson-note lesson-note--explanation">Como <code>Person</code> carece de una clave principal explícita, Django añade <code>id</code> automáticamente. Su tipo depende de la configuración. Con <code>BigAutoField</code>, la base de datos asigna el identificador entero al insertar una fila sin <code>id</code>.</p>
+
+<p class="lesson-note lesson-note--example">La persona con <code>id</code> 1 es Clara. Su nombre y su apellido podrían coincidir con los de otra persona; el identificador permite distinguir los registros.</p>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave:</strong> La clave principal identifica cada registro de forma única y no admite un valor nulo.</blockquote>
+
+<p class="lesson-note lesson-note--warning">El <code>id</code> identifica registros; no es un contador fiable del total de personas. Puede haber huecos entre identificadores.</p>
+
+<h3>La decisión del modelo de ejemplo</h3>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Papel actual</th></tr></thead>
+<tbody>
+<tr><td><code>id</code> automático</td><td>Es la clave principal de la persona.</td></tr>
+<tr><td><code>dni</code> con <code>unique=True</code></td><td>Es un dato de la persona que, además, no puede repetirse en la tabla.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--explanation">Así conservas un identificador técnico y una regla independiente para evitar documentos duplicados. Que un campo sea único no lo convierte automáticamente en la clave principal.</p>
+
+</section>
+
+<section class="lesson-section" id="situar-el-modelo-dentro-del-proyecto">
+<h2>5. Situar el modelo dentro del proyecto</h2>
+
+<p class="lesson-note lesson-note--explanation">El proyecto de ejemplo <code>agenda_demo</code> reúne la configuración general. La aplicación <code>contactos</code> es un componente del proyecto y contiene el modelo <code>Person</code>.</p>
+
+<p class="lesson-note lesson-note--example">Este esquema recoge los archivos relevantes para el ejemplo:</p>
+
+<pre class="code-block"><code class="language-text">agenda_demo/                  carpeta de trabajo del proyecto
+├── manage.py                    comandos del proyecto
+├── db.sqlite3                   archivo local de la base de datos
+├── agenda_demo/              configuración general
+│   └── settings.py
+└── contactos/                       aplicación
+    ├── models.py                modelo Person
+    └── migrations/              historial de su estructura</code></pre>
+
+<p class="lesson-note lesson-note--explanation">Las dos carpetas llamadas <code>agenda_demo</code> tienen funciones distintas: la exterior contiene <code>manage.py</code>; la interior es el paquete de configuración.</p>
+
+<h3>Preparar el proyecto de ejemplo</h3>
+
+<p class="lesson-note lesson-note--explanation">Si partes de cero, activa un entorno con Django instalado y ejecuta estos comandos desde la carpeta donde quieras crear la agenda. Si tu entorno utiliza <code>python</code> en lugar de <code>python3</code>, usa ese comando en toda la lección.</p>
+
+<pre class="code-block"><code class="language-bash">python3 -m django startproject agenda_demo
+cd agenda_demo
+python3 manage.py startapp contactos</code></pre>
+
+<p class="lesson-note lesson-note--explanation">Coloca la clase <code>Person</code> del apartado 2 en <code>contactos/models.py</code>. Después registra la aplicación y comprueba la configuración de SQLite.</p>
+
+<h3>Registrar la aplicación</h3>
+
+<p class="lesson-note lesson-note--key">Añade <code>'contactos'</code> a la lista <code>INSTALLED_APPS</code> de <code>agenda_demo/settings.py</code>. Conserva las aplicaciones que ya figuren en ella. En el proyecto generado, la lista quedaría así:</p>
+
+<pre class="code-block"><code class="language-python">INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'contactos',
+]</code></pre>
+
+<p class="lesson-note lesson-note--explanation">La entrada <code>'contactos'</code> incorpora esa aplicación al proyecto. Django no registra automáticamente una aplicación solo porque exista su carpeta. <a href="https://docs.djangoproject.com/en/6.1/intro/tutorial02/#activating-models">Referencia: activación de modelos y aplicaciones</a>.</p>
+
+<p class="lesson-note lesson-note--warning">Si falta esa entrada, los modelos de <code>contactos</code> no se incorporan al flujo normal de migraciones. Esto no significa que todo Django deje de funcionar: las demás aplicaciones instaladas pueden seguir teniendo sus propias migraciones.</p>
+
+<h3>Indicar dónde se guardan los datos</h3>
+
+<p class="lesson-note lesson-note--key">En el mismo archivo se define la conexión a SQLite:</p>
+
+<pre class="code-block"><code class="language-python">DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}</code></pre>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Elemento</th><th scope="col">Qué indica</th></tr></thead>
+<tbody>
+<tr><td><code>'default'</code></td><td>Identifica la conexión predeterminada a la base de datos.</td></tr>
+<tr><td><code>'ENGINE'</code></td><td>Selecciona el backend de SQLite.</td></tr>
+<tr><td><code>'NAME'</code></td><td>Señala el archivo donde se guardará esta base.</td></tr>
+<tr><td><code>BASE_DIR / 'db.sqlite3'</code></td><td>Construye una ruta desde la carpeta base del proyecto, que aquí contiene <code>manage.py</code>.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--explanation">SQLite permite trabajar con una base almacenada en un archivo, sin levantar un servidor de base de datos independiente. <a href="https://docs.python.org/3/library/sqlite3.html">Referencia: SQLite y Python</a>.</p>
+
+<h3>De dónde sale el nombre <code>contactos_person</code></h3>
+
+<p class="lesson-note lesson-note--example">La regla predeterminada aplicada al modelo de ejemplo es:</p>
+
+<pre class="code-block"><code class="language-text">etiqueta de la aplicación + &quot;_&quot; + nombre del modelo en minúsculas
+
+contactos                + &quot;_&quot; + person
+
+contactos_person</code></pre>
+
+<p class="lesson-note lesson-note--explanation">En este proyecto la etiqueta coincide con el nombre de la aplicación: <code>contactos</code>. La clase se llama <code>Person</code>, y Django utiliza <code>person</code> para construir el nombre de la tabla.</p>
+
+<p class="lesson-note lesson-note--warning">Cambiar una etiqueta como <code>verbose_name=&quot;Nombre&quot;</code> no cambia esa regla ni convierte el nombre de la tabla en <code>Person</code> o en <code>Nombre</code>.</p>
+
+</section>
+
+<section class="lesson-section" id="el-puente-entre-el-codigo-y-la-base-las-migraciones">
+<h2>6. El puente entre el código y la base: las migraciones</h2>
+
+<p class="lesson-note lesson-note--explanation">Guardar <code>models.py</code> modifica el código del proyecto. Para trasladar los cambios de estructura a la base, Django utiliza archivos de migración.</p>
+
+<p class="lesson-note lesson-note--example">Este es el recorrido desde el modelo hasta la base de datos:</p>
+
+<pre class="code-block"><code class="language-text">models.py
+   |
+   |  python3 manage.py makemigrations
+   v
+archivo nuevo en contactos/migrations/
+   |
+   |  python3 manage.py migrate
+   v
+estructura creada o actualizada en db.sqlite3</code></pre>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave:</strong> <code>makemigrations</code> genera las instrucciones del cambio; <code>migrate</code> las aplica a la base de datos.</blockquote>
+
+<h3>Preparar el cambio</h3>
+
+<p class="lesson-note lesson-note--key">Desde la carpeta donde está <code>manage.py</code>:</p>
+
+<pre class="code-block"><code class="language-bash">python3 manage.py makemigrations</code></pre>
+
+<p class="lesson-note lesson-note--explanation">Django compara los modelos actuales con el estado descrito por las migraciones existentes. Si detecta diferencias, genera un archivo con las operaciones necesarias.</p>
+
+<p class="lesson-note lesson-note--warning">La comparación se hace con el historial de migraciones, no con las filas que ves en SQLite. Añadir filas a <code>contactos_person</code> no produce una migración nueva.</p>
+
+<h3>Aplicarlo a la base</h3>
+
+<p class="lesson-note lesson-note--key">Después de generar las instrucciones:</p>
+
+<pre class="code-block"><code class="language-bash">python3 manage.py migrate</code></pre>
+
+<p class="lesson-note lesson-note--explanation">Django aplica las migraciones pendientes de las aplicaciones instaladas, respetando sus dependencias. Registra las que ha aplicado para saber cuáles quedan pendientes en esa base.</p>
+
+<p class="lesson-note lesson-note--example">La primera migración de <code>contactos</code> puede crear la tabla de <code>Person</code>. Las siguientes pueden reflejar cambios en su estructura, como añadir o renombrar un campo. También pueden aparecer migraciones de otras aplicaciones, como las relacionadas con autenticación o administración.</p>
+
+<p class="lesson-note lesson-note--warning">Que exista el archivo de migración no demuestra que ya se haya aplicado a tu base local. Son dos pasos diferentes. <a href="https://docs.djangoproject.com/en/6.1/topics/migrations/">Referencia: migraciones de Django</a>.</p>
+
+</section>
+
+<section class="lesson-section" id="de-person-a-una-persona-guardada">
+<h2>7. De <code>Person</code> a una persona guardada</h2>
+
+<p class="lesson-note lesson-note--explanation">Con la aplicación registrada y las migraciones necesarias aplicadas, puedes utilizar la shell de Django para trabajar con el modelo.</p>
+
+<h3>Entrar en la consola adecuada</h3>
+
+<p class="lesson-note lesson-note--key">Desde la carpeta del proyecto que contiene <code>manage.py</code>:</p>
+
+<pre class="code-block"><code class="language-bash">python3 manage.py shell</code></pre>
+
+<p class="lesson-note lesson-note--explanation">Este comando prepara el entorno del proyecto. Después, dentro de la shell, escribes instrucciones de Python.</p>
+
+<p class="lesson-note lesson-note--key">Importación explícita del modelo:</p>
+
+<pre class="code-block"><code class="language-python">from contactos.models import Person</code></pre>
+
+<p class="lesson-note lesson-note--explanation">Significa «importar la clase <code>Person</code> desde el archivo <code>models.py</code> de la aplicación <code>contactos</code>». Así puedes utilizar el nombre <code>Person</code> en esa sesión.</p>
+
+<p class="lesson-note lesson-note--warning">Python distingue mayúsculas y minúsculas: la clase del ejemplo se llama <code>Person</code>, no <code>person</code>.</p>
+
+<h3>Crear y guardar un registro</h3>
+
+<p class="lesson-note lesson-note--example">El siguiente bloque crea a Clara con los valores de la primera fila del ejemplo:</p>
+
+<pre class="code-block"><code class="language-python">persona = Person.objects.create(
+    first_name=&quot;Clara&quot;,
+    last_name=&quot;Vega&quot;,
+    age=29,
+    dni=&quot;DEMO0001A&quot;
+)</code></pre>
+
+<p class="lesson-note lesson-note--warning">Ejecuta el ejemplo con una base de pruebas. Si ya existe un registro con <code>dni=&quot;DEMO0001A&quot;</code>, repetir la llamada fallará por la restricción <code>unique=True</code>.</p>
+
+<p class="lesson-note lesson-note--explanation">La variable <code>persona</code> conserva una referencia al objeto que devuelve <code>create()</code> después de guardarlo.</p>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Parte</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>Person</code></td><td>Selecciona el modelo con el que vas a trabajar.</td></tr>
+<tr><td><code>objects</code></td><td>Es el gestor que Django proporciona para operar sobre los datos del modelo.</td></tr>
+<tr><td><code>create(...)</code></td><td>Construye una instancia, la guarda y devuelve ese objeto.</td></tr>
+<tr><td><code>first_name=&quot;Clara&quot;</code></td><td>Asigna el valor indicado al campo cuyo nombre en el modelo es <code>first_name</code>.</td></tr>
+<tr><td><code>persona = ...</code></td><td>Guarda una referencia al objeto en una variable de Python.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--example">El recorrido concreto es: valores de Clara → llamada a <code>create()</code> → inserción en <code>contactos_person</code> → objeto devuelto. La tabla de ejemplo lo muestra con <code>id</code> 1. Puedes consultar el identificador realmente asignado con <code>persona.id</code>.</p>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave:</strong> <code>objects.create()</code> guarda un registro; no crea una tabla nueva para cada persona.</blockquote>
+
+<p class="lesson-note lesson-note--explanation">Los nombres de los argumentos deben coincidir con los campos del modelo actual. Por eso utilizas <code>first_name</code> y <code>last_name</code>, aunque las etiquetas visibles sean Nombre y Apellido.</p>
+
+<p class="lesson-note lesson-note--explanation"><code>age=29</code> expresa un entero. Aunque ciertas conversiones puedan aceptar texto numérico al guardar, escribir el valor con su tipo correspondiente hace el ejemplo más claro y coherente con <code>IntegerField</code>.</p>
+
+<p class="lesson-note lesson-note--explanation"><code>create()</code> crea y guarda el objeto en un único paso. <a href="https://docs.djangoproject.com/en/6.1/topics/db/queries/#creating-objects">Crear objetos en Django</a>.</p>
+
+<h3>Comprobar qué quedó guardado</h3>
+
+<p class="lesson-note lesson-note--key">Dentro de la misma shell, vuelve a buscar el registro por su DNI de prueba. <code>get()</code> consulta la base de datos:</p>
+
+<pre class="code-block"><code class="language-python">guardada = Person.objects.get(dni=&quot;DEMO0001A&quot;)
+print(guardada.first_name, guardada.age)</code></pre>
+
+<p class="lesson-note lesson-note--example">El resultado esperado es <code>Clara 29</code>. También puedes buscar la misma fila en <code>contactos_person</code> al abrir el archivo de SQLite.</p>
+
+<h3>Paréntesis, comas y líneas de continuación</h3>
+
+<p class="lesson-note lesson-note--explanation">Puedes repartir la llamada en varias líneas porque el paréntesis queda abierto hasta la última línea. Los argumentos se separan con comas. La coma después del último argumento es opcional; las que separan argumentos son necesarias.</p>
+
+<p class="lesson-note lesson-note--explanation">En la consola estándar de Python, <code>&gt;&gt;&gt;</code> indica una instrucción nueva y <code>...</code> indica que la instrucción continúa. No debes copiar esos indicadores como parte del código. Otras consolas, como IPython, pueden mostrar indicadores diferentes.</p>
+
+<p class="lesson-note lesson-note--warning">Si escribes únicamente <code>first_name=&quot;Clara&quot;,</code> como una instrucción independiente, no estás pasando un argumento a <code>create()</code>: asignas a una variable una tupla de un elemento. El contexto de los paréntesis cambia lo que estás escribiendo.</p>
+
+</section>
+
+<section class="lesson-section" id="ver-los-datos-con-sqlite-en-vs-code">
+<h2>8. Ver los datos con SQLite en VS Code</h2>
+
+<p class="lesson-note lesson-note--explanation">La extensión SQLite permite explorar el archivo de base de datos desde el editor. Su función es ayudarte a verlo: el modelo, las migraciones y la shell siguen perteneciendo a Django.</p>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Elemento</th><th scope="col">Función</th></tr></thead>
+<tbody>
+<tr><td><code>db.sqlite3</code></td><td>Es el archivo que contiene las tablas y sus datos.</td></tr>
+<tr><td>Backend SQLite de Django</td><td>Permite que el proyecto trabaje con esa base desde Python.</td></tr>
+<tr><td>Ejecutable <code>sqlite3</code></td><td>Es el programa de consola que puede utilizar la extensión para abrir y consultar el archivo.</td></tr>
+<tr><td>Extensión SQLite de VS Code</td><td>Proporciona la vista de exploración dentro del editor.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--example">Si la extensión no consigue iniciar SQLite en Ubuntu o WSL, comprueba que el ejecutable está instalado en ese entorno:</p>
+
+<pre class="code-block"><code class="language-bash">sudo apt install sqlite3</code></pre>
+
+<p class="lesson-note lesson-note--explanation">Después, <code>SQLite: Open Database</code> permite seleccionar el archivo <code>db.sqlite3</code>. Si acabas de instalar el ejecutable y la extensión mantiene el error, recargar la ventana del editor permite reiniciarla. <a href="https://github.com/AlexCovizzi/vscode-sqlite#requirements">Referencia de la extensión</a>.</p>
+
+<p class="lesson-note lesson-note--warning">Escribir solamente <code>sqlite3</code> abre su consola sin seleccionar el archivo de tu proyecto. El aviso de base temporal en memoria no significa que se hayan perdido tus datos: esa sesión simplemente no ha abierto <code>db.sqlite3</code>. Puedes salir con <code>.quit</code>.</p>
+
+</section>
+
+<section class="lesson-section" id="reconocer-errores-frecuentes">
+<h2>9. Reconocer errores frecuentes</h2>
+
+<p class="lesson-note lesson-note--explanation">Un mensaje de error ayuda más cuando identificas qué acción estaba fallando: encontrar un archivo, interpretar Python, aplicar una estructura o abrir SQLite.</p>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Mensaje o situación</th><th scope="col">Qué indica</th><th scope="col">Qué revisar</th></tr></thead>
+<tbody>
+<tr><td>No se encuentra <code>manage.py</code></td><td>El comando busca el archivo en la carpeta actual y no lo encuentra.</td><td>Estar en la carpeta que contiene <code>manage.py</code>; <code>ls</code> permite comprobarlo.</td></tr>
+<tr><td><code>SyntaxError: unmatched ')'</code></td><td>Hay un paréntesis de cierre sin una apertura correspondiente en esa instrucción.</td><td>Empezar la llamada con <code>Person.objects.create(</code> y cerrarla una sola vez.</td></tr>
+<tr><td>Falta una coma entre argumentos</td><td>Python no puede interpretar correctamente la llamada.</td><td>Separar los argumentos de <code>create()</code> con comas.</td></tr>
+<tr><td>El modelo no entra en el flujo de migraciones</td><td>La aplicación puede no estar registrada.</td><td>Revisar que <code>'contactos'</code> figure en <code>INSTALLED_APPS</code>.</td></tr>
+<tr><td>Hay una migración generada, pero la base conserva la estructura anterior</td><td>Generar las instrucciones y aplicarlas son pasos distintos.</td><td>Comprobar que se haya ejecutado <code>migrate</code> en ese proyecto y base.</td></tr>
+<tr><td><code>SQLite process failed to start</code></td><td>La extensión no ha conseguido iniciar el programa que necesita.</td><td>Comprobar el ejecutable de SQLite en el entorno de WSL donde trabaja el editor.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--warning">No todos los errores de migración se deben a <code>INSTALLED_APPS</code>, ni todo error de SQLite indica un problema del archivo de datos. El mensaje completo y la acción que acabas de ejecutar ayudan a localizar la causa.</p>
+
+</section>
+
+<section class="lesson-section" id="referencia-rapida-de-comandos">
+<h2>10. Referencia rápida de comandos</h2>
+
+<p class="lesson-note lesson-note--explanation">Esta tabla reúne los puntos de entrada del recorrido. Los comandos de terminal se ejecutan junto a <code>manage.py</code>; las instrucciones de Python se escriben dentro de la shell de Django.</p>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Dónde</th><th scope="col">Instrucción</th><th scope="col">Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td>Terminal</td><td><code>python3 manage.py makemigrations</code></td><td>Generar las instrucciones para los cambios del modelo.</td></tr>
+<tr><td>Terminal</td><td><code>python3 manage.py migrate</code></td><td>Aplicar las migraciones pendientes a la base configurada.</td></tr>
+<tr><td>Terminal</td><td><code>python3 manage.py shell</code></td><td>Abrir la consola con el entorno del proyecto preparado.</td></tr>
+<tr><td>Shell de Django</td><td><code>from contactos.models import Person</code></td><td>Tener disponible la clase <code>Person</code> en esa sesión.</td></tr>
+<tr><td>Shell de Django</td><td><code>Person.objects.create(...)</code></td><td>Crear y guardar un registro con los campos indicados.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--warning">Los tres puntos de la última fila resumen los argumentos: no sustituyen al nombre, apellido, edad y DNI del ejemplo completo.</p>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave:</strong> Cambiar la estructura del modelo requiere el recorrido de migraciones; guardar otra persona utiliza la estructura que ya existe.</blockquote>
+
+</section>
+
+<section class="lesson-section" id="ponlo-en-practica">
+<h2>11. Ponlo en práctica</h2>
+
+<p class="lesson-note lesson-note--example">En la shell, crea a Nicolás Molina con <code>dni=&quot;DEMO0003C&quot;</code> y omite <code>age</code>. Antes de ejecutar la llamada, predice qué edad quedará guardada, si necesitas una migración y qué ocurriría al repetirla con el mismo DNI.</p>
+
+<details class="lesson-note lesson-note--example">
+
+<summary>Ver solución</summary>
+
+<pre class="code-block"><code class="language-python">Person.objects.create(
+    first_name=&quot;Nicolás&quot;,
+    last_name=&quot;Molina&quot;,
+    dni=&quot;DEMO0003C&quot;,
+)
+print(Person.objects.get(dni=&quot;DEMO0003C&quot;).age)</code></pre>
+
+<p class="lesson-note lesson-note--key">La consulta devuelve <code>18</code> porque el modelo aporta <code>default=18</code> al crear la instancia. Puedes insertar la fila directamente en la tabla existente. Una segunda inserción con el mismo DNI provocaría un <code>IntegrityError</code> por la restricción <code>unique=True</code>.</p>
+
+</details>
+
+</section>
+
+<section class="lesson-section" id="para-consultar-claves-y-migraciones">
+<h2>12. Para consultar: claves y migraciones</h2>
+
+<h3>Elegir otra clave principal</h3>
+
+<p class="lesson-note lesson-note--key">Si quisieras utilizar el DNI como clave principal, podrías declararlo así:</p>
+
+<pre class="code-block"><code class="language-python">dni = models.CharField(max_length=9, primary_key=True)</code></pre>
+
+<p class="lesson-note lesson-note--explanation">Con esa decisión, el DNI pasa a ser la clave principal y Django no necesita añadir otro <code>id</code> automático. <code>primary_key=True</code> ya implica unicidad.</p>
+
+<p class="lesson-note lesson-note--warning">Este fragmento muestra una alternativa. Los ejemplos siguientes usan <code>id</code> como clave principal.</p>
+
+<h3>Leer un historial de migraciones</h3>
+
+<p class="lesson-note lesson-note--explanation">Este historial ilustrativo muestra cómo puede evolucionar un modelo con el tiempo:</p>
+
+<div class="lesson-table"><table>
+<thead><tr><th scope="col">Migración</th><th scope="col">Cambio registrado</th></tr></thead>
+<tbody>
+<tr><td><code>0001_initial</code></td><td>Crea <code>Person</code> con <code>id</code>, <code>nombre</code> y <code>apellido</code>.</td></tr>
+<tr><td><code>0002</code></td><td>Añade <code>edad</code> con valor predeterminado 18.</td></tr>
+<tr><td><code>0003</code></td><td>Elimina <code>id</code>, incorpora el DNI como clave principal y añade ayuda a la edad.</td></tr>
+<tr><td><code>0004</code></td><td>Recupera el <code>id</code> automático y deja el DNI como un campo de texto.</td></tr>
+<tr><td><code>0005</code></td><td>Exige que el DNI sea único.</td></tr>
+<tr><td><code>0006</code></td><td>Añade etiquetas legibles a los campos.</td></tr>
+<tr><td><code>0007</code></td><td>Renombra <code>edad</code>, <code>nombre</code> y <code>apellido</code> como <code>age</code>, <code>first_name</code> y <code>last_name</code>.</td></tr>
+</tbody>
+</table></div>
+
+<p class="lesson-note lesson-note--explanation">Por eso la primera migración utiliza nombres en español y el modelo final utiliza nombres en inglés. Los archivos conservan el recorrido, no siete copias idénticas del modelo actual.</p>
+
+<p class="lesson-note lesson-note--explanation">Dentro de una migración, <code>dependencies</code> indica qué migración debe precederla, y <code>operations</code> contiene las operaciones que se aplicarán. No es necesario memorizar el archivo completo para entender su función.</p>
+
+<p class="lesson-note lesson-note--warning">Este historial ilustra cambios de estructura y puede leerse de forma independiente. Para seguir el ejemplo de creación de registros, puedes generar una migración inicial a partir del modelo final.</p>
+
+<h3>Por qué las migraciones sí se suben a GitHub</h3>
+
+<p class="lesson-note lesson-note--explanation">Puedes excluir <code>db.sqlite3</code> con <code>.gitignore</code> y versionar los archivos de migración junto al modelo. Así el repositorio conserva el historial de la estructura y los datos de trabajo permanecen en la base local.</p>
+
+<p class="lesson-note lesson-note--explanation">En otra instalación, aplicar ese historial permite crear la estructura correspondiente. Las tres personas no aparecen por ese motivo: sus datos tendrían que haberse guardado también en esa otra base.</p>
+
+</section>
+        <footer class="lesson-footer">Cuaderno Digital · Python · Django</footer>
+      </main>
+    </div>
+  </body>
+</html>
