@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Relaciones entre modelos de Django, representación de objetos, orden predeterminado y migraciones." />
+    <title>Modelos II: relaciones, __str__ y Meta | Cuaderno Digital</title>
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Django</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de la lección">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#elegir-la-relacion">1. Elegir la relación</a>
+          <a href="#actualizar-los-modelos-y-aplicar-las-migraciones">2. Actualizar los modelos y aplicar las migraciones</a>
+          <a href="#guardar-y-consultar-vinculos">3. Guardar y consultar vínculos</a>
+          <a href="#mostrar-objetos-con-str">4. Mostrar objetos con <code>__str__</code></a>
+          <a href="#ordenar-las-consultas-con-meta">5. Ordenar las consultas con <code>Meta</code></a>
+          <a href="#que-cambios-generan-una-migracion">6. Qué cambios generan una migración</a>
+          <a href="#ponlo-en-practica">7. Ponlo en práctica</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>Modelos II: relaciones, __str__ y Meta</h1>
+          <p>Relaciones entre modelos de Django, representación de objetos, orden predeterminado y migraciones.</p>
+        </header>
+<section class="lesson-section" id="introduccion">
+<h2>Introducción</h2>
+
+<p>Continuamos con la agenda ficticia de <strong>Modelos I</strong>. Ahora las personas podrán vincularse con familias guardadas en su propia tabla. Después veremos cómo mostrar un objeto con un nombre legible y cómo ordenar las consultas por defecto.</p>
+
+</section>
+
+<section class="lesson-section" id="elegir-la-relacion">
+<h2>1. Elegir la relación</h2>
+
+<p>Antes de elegir el campo, cuenta cuántos objetos pueden vincularse en cada dirección.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Si necesitas…</th><th scope="col">Usa…</th></tr></thead>
+<tbody>
+<tr><td>Como máximo un objeto en cada dirección, por ejemplo una persona y su perfil.</td><td><code>OneToOneField</code></td></tr>
+<tr><td>Una familia por persona y varias personas en la misma familia.</td><td><code>ForeignKey</code></td></tr>
+<tr><td>Varias familias por persona y varias personas por familia.</td><td><code>ManyToManyField</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Con <code>ForeignKey</code>, cada <code>Person</code> apunta a una sola <code>Family</code>. De persona a familia es una relación de <strong>muchos a uno</strong>. En sentido inverso, la misma familia puede tener muchas personas. Con <code>ManyToManyField</code>, ambas direcciones admiten varios objetos. <a href="https://docs.djangoproject.com/en/6.1/topics/db/models/#relationships">Relaciones entre modelos</a></p>
+
+<blockquote class="lesson-note lesson-note--warning"><strong>Atención.</strong> En un diseño con <code>family = models.ForeignKey(Family, on_delete=models.CASCADE)</code>, si borras una familia mediante el ORM, Django borra también las personas que la referencian. En esta lección usaremos una relación de muchos a muchos para que los vínculos sean independientes de las personas. <a href="https://docs.djangoproject.com/en/6.1/ref/models/fields/#django.db.models.ForeignKey.on_delete">Opciones de borrado de ForeignKey</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="actualizar-los-modelos-y-aplicar-las-migraciones">
+<h2>2. Actualizar los modelos y aplicar las migraciones</h2>
+
+<p>Abre <code>contactos/models.py</code> en la agenda de Modelos I. Añade <code>Family</code> y amplía <code>Person</code> con <code>families</code>, su representación como texto y su orden predeterminado. El archivo completo queda así.</p>
+
+<pre class="code-block"><code class="language-python">from django.db import models
+
+
+class Family(models.Model):
+    name = models.CharField(&quot;Nombre&quot;, max_length=100, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Person(models.Model):
+    first_name = models.CharField(&quot;Nombre&quot;, max_length=30)
+    last_name = models.CharField(&quot;Apellido&quot;, max_length=30)
+    age = models.IntegerField(
+        &quot;Edad&quot;,
+        default=18,
+        help_text=&quot;Ingrese la edad de la persona&quot;,
+    )
+    dni = models.CharField(verbose_name=&quot;DNI&quot;, max_length=9, unique=True)
+    families = models.ManyToManyField(Family, related_name=&quot;members&quot;, blank=True)
+
+    def __str__(self):
+        return f&quot;{self.first_name} {self.last_name}&quot;
+
+    class Meta:
+        ordering = [&quot;age&quot;, &quot;id&quot;]</code></pre>
+
+<p><code>families</code> permite recorrer la relación desde una persona. <code>related_name=&quot;members&quot;</code> da nombre al acceso inverso desde una familia. <code>blank=True</code> permite dejar vacía la selección en formularios de Django. Cada familia del ejemplo tiene un nombre único para poder recuperarla por su nombre.</p>
+
+<p>Desde la carpeta con <code>manage.py</code>, ejecuta los comandos de Modelos I y vuelve a abrir la shell.</p>
+
+<pre class="code-block"><code class="language-bash">python3 manage.py makemigrations contactos
+python3 manage.py migrate
+python3 manage.py shell</code></pre>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> Al pasar desde Modelos I, Django crea la tabla de familias y una tabla intermedia que registra cada pareja de persona y familia. Puedes conservar tu <code>db.sqlite3</code> y las personas existentes. <a href="https://docs.djangoproject.com/en/6.1/topics/migrations/">Migraciones de Django</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="guardar-y-consultar-vinculos">
+<h2>3. Guardar y consultar vínculos</h2>
+
+<p>En la shell, prepara los mismos datos ficticios de Modelos I. <code>get_or_create()</code> busca por el criterio indicado y, si falta el registro, lo crea con los valores de <code>defaults</code>. Devuelve el objeto y un booleano que indica si lo creó. Las variables <code>_</code> de este ejemplo reciben ese booleano porque aquí solo necesitamos el objeto.</p>
+
+<pre class="code-block"><code class="language-python">from contactos.models import Family, Person
+
+lirio, _ = Family.objects.get_or_create(name=&quot;Casa Lirio&quot;)
+olmo, _ = Family.objects.get_or_create(name=&quot;Casa Olmo&quot;)
+
+clara, _ = Person.objects.get_or_create(
+    dni=&quot;DEMO0001A&quot;,
+    defaults={&quot;first_name&quot;: &quot;Clara&quot;, &quot;last_name&quot;: &quot;Vega&quot;, &quot;age&quot;: 29},
+)
+nicolas, _ = Person.objects.get_or_create(
+    dni=&quot;DEMO0003C&quot;,
+    defaults={&quot;first_name&quot;: &quot;Nicolás&quot;, &quot;last_name&quot;: &quot;Molina&quot;},
+)</code></pre>
+
+<p><code>defaults</code> solo se usa al crear la fila. Si Nicolás aún no existe, el modelo le asigna 18 años porque aquí omitimos <code>age</code>.</p>
+
+<p>Ahora que todos los objetos están guardados, vincula a Clara con ambas familias y a Nicolás con Casa Olmo.</p>
+
+<pre class="code-block"><code class="language-python">clara.families.add(lirio, olmo)
+nicolas.families.add(olmo)
+
+print([family.name for family in clara.families.order_by(&quot;name&quot;)])
+print([person.first_name for person in olmo.members.all()])</code></pre>
+
+<p>En la agenda de ejemplo verás estas dos listas. Los miembros de Casa Olmo aparecen por edad, de acuerdo con <code>Meta.ordering</code>.</p>
+
+<pre class="code-block"><code class="language-text">['Casa Lirio', 'Casa Olmo']
+['Nicolás', 'Clara']</code></pre>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Operación</th><th scope="col">Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>clara.families.all()</code></td><td>Consulta las familias de Clara.</td></tr>
+<tr><td><code>olmo.members.all()</code></td><td>Consulta las personas vinculadas a Casa Olmo.</td></tr>
+<tr><td><code>clara.families.add(olmo)</code></td><td>Crea el vínculo si aún no existe.</td></tr>
+<tr><td><code>clara.families.remove(olmo)</code></td><td>Quita ese vínculo y conserva los dos objetos.</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote class="lesson-note lesson-note--warning"><strong>Atención.</strong> Con una <code>ForeignKey</code> sí puedes pasar <code>family=lirio</code> al crear una persona cuyo campo se llame <code>family</code>. En una relación de muchos a muchos, guarda primero los objetos y usa el gestor <code>families</code> para vincularlos. <a href="https://docs.djangoproject.com/en/6.1/topics/db/examples/many_to_many/">Ejemplos de relaciones de muchos a muchos</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="mostrar-objetos-con-str">
+<h2>4. Mostrar objetos con <code>__str__</code></h2>
+
+<p><code>__str__</code> devuelve el texto que usa <code>str(objeto)</code> y que normalmente ves con <code>print(objeto)</code> o al mostrar el objeto en el administrador de Django. <code>self</code> representa la instancia concreta. Por eso <code>Family</code> devuelve <code>self.name</code> y <code>Person</code> combina <code>self.first_name</code> y <code>self.last_name</code>. <a href="https://docs.djangoproject.com/en/6.1/ref/models/instances/#str">Representación de una instancia</a></p>
+
+<pre class="code-block"><code class="language-python">print(lirio)  # Casa Lirio
+print(clara)  # Clara Vega</code></pre>
+
+<p>Si una pantalla necesita mostrar las familias, consulta los nombres en ese punto y usa <code>join()</code> para reunirlos en un texto.</p>
+
+<pre class="code-block"><code class="language-python">nombres = [family.name for family in clara.families.order_by(&quot;name&quot;)]
+familias = &quot;, &quot;.join(nombres) if nombres else &quot;Sin familia registrada&quot;
+print(f&quot;{clara} · {familias}&quot;)</code></pre>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> El <code>__str__</code> de <code>Person</code> usa campos de la propia instancia. Así también puedes imprimir una persona recién construida y evitas que listar personas dispare una consulta adicional de familias por cada una.</blockquote>
+
+</section>
+
+<section class="lesson-section" id="ordenar-las-consultas-con-meta">
+<h2>5. Ordenar las consultas con <code>Meta</code></h2>
+
+<p><code>Meta</code> se define dentro de <code>Person</code>, al mismo nivel que sus campos y métodos. <code>ordering = [&quot;age&quot;, &quot;id&quot;]</code> devuelve primero a las personas más jóvenes y usa <code>id</code> para desempatar. Si una consulta requiere otro orden, puedes indicarlo con <code>order_by()</code>.</p>
+
+<pre class="code-block"><code class="language-python">for person in Person.objects.filter(dni__in=[&quot;DEMO0001A&quot;, &quot;DEMO0003C&quot;]):
+    print(person, person.age)</code></pre>
+
+<pre class="code-block"><code class="language-text">Nicolás Molina 18
+Clara Vega 29</code></pre>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Si buscas…</th><th scope="col">Consulta esta opción de <code>Meta</code></th></tr></thead>
+<tbody>
+<tr><td>Un orden predeterminado.</td><td><code>ordering</code></td></tr>
+<tr><td>Un nombre de tabla explícito.</td><td><code>db_table</code></td></tr>
+<tr><td>Un criterio predeterminado para <code>latest()</code> y <code>earliest()</code>.</td><td><code>get_latest_by</code></td></tr>
+<tr><td>Un orden propio dentro de cada grupo relacionado.</td><td><code>order_with_respect_to</code></td></tr>
+<tr><td>Restricciones, como exigir una combinación única de campos.</td><td><code>constraints</code> con <code>UniqueConstraint</code></td></tr>
+<tr><td>Entender una regla de unicidad compuesta en código existente.</td><td><code>unique_together</code></td></tr>
+<tr><td>Nombres legibles del modelo en singular y plural.</td><td><code>verbose_name</code> y <code>verbose_name_plural</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>get_latest_by</code> necesita un campo adecuado al criterio de la consulta. Si buscas el registro más reciente, usa un campo de fecha. <code>order_with_respect_to</code> establece su propio orden y es incompatible con <code>ordering</code>. Para reglas de unicidad compuesta nuevas, usa <code>UniqueConstraint</code>. <a href="https://docs.djangoproject.com/en/6.1/ref/models/options/">Opciones de Meta</a></p>
+
+</section>
+
+<section class="lesson-section" id="que-cambios-generan-una-migracion">
+<h2>6. Qué cambios generan una migración</h2>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Cambio</th><th scope="col">Qué debes hacer</th></tr></thead>
+<tbody>
+<tr><td>Añadir <code>Family</code> y la relación <code>families</code>.</td><td>Generar y aplicar la migración que incorpora las tablas.</td></tr>
+<tr><td>Cambiar <code>Meta.ordering</code>.</td><td>Generar y aplicar la migración que registra la opción del modelo. No aparece una columna <code>ordering</code>.</td></tr>
+<tr><td>Editar solo el cuerpo de <code>__str__</code>.</td><td>Guardar el código y volver a cargar el proceso que lo usa.</td></tr>
+<tr><td>Vincular o desvincular personas y familias.</td><td>Usar <code>add()</code> o <code>remove()</code> sobre la estructura existente.</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote class="lesson-note lesson-note--warning"><strong>Atención.</strong> Si otro proyecto ya tiene una <code>ForeignKey</code> con datos y quieres convertirla en muchos a muchos, añade primero la relación nueva, copia los vínculos con una migración de datos y retira la antigua después de comprobar el resultado. Una migración que se limita a sustituir el campo pierde los vínculos guardados en la columna anterior. <a href="https://docs.djangoproject.com/en/6.1/topics/migrations/#data-migrations">Migraciones de datos</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="ponlo-en-practica">
+<h2>7. Ponlo en práctica</h2>
+
+<p>Clara pertenece a Casa Lirio y Casa Olmo. Quita solo su vínculo con Casa Olmo. Antes de ejecutar la llamada, predice qué familias conservará Clara, quién seguirá vinculado a Casa Olmo y si el cambio necesita una migración.</p>
+
+<details class="lesson-note lesson-note--example">
+
+<summary>Ver solución</summary>
+
+<pre class="code-block"><code class="language-python">clara.families.remove(olmo)
+print([family.name for family in clara.families.all()])
+print([person.first_name for person in olmo.members.all()])</code></pre>
+
+<p>Clara conserva Casa Lirio. Nicolás sigue vinculado a Casa Olmo. Se elimina una fila de la tabla intermedia y se mantiene la estructura. Puedes recuperar el vínculo para repetir la práctica con <code>clara.families.add(olmo)</code>.</p>
+
+</details>
+
+</section>
+<nav aria-label="Lecciones de Django"><a class="lesson-index__link" href="./modelos-python-sqlite.html"><strong>← Lección anterior</strong><span>Modelos I: de una clase de Python a tus primeros datos</span></a></nav>
+        <footer class="lesson-footer">Cuaderno Digital · Python · Django</footer>
+      </main>
+    </div>
+  </body>
+</html>
