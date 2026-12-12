@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="QuerySet, filtros, orden, límites y operaciones de escritura con el ORM de Django." />
+    <title>Consultas I: consultas básicas con Django | Cuaderno Digital</title>
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Django</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de la lección">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#preparar-la-agenda-de-prueba">1. Preparar la agenda de prueba</a>
+          <a href="#elegir-entre-una-persona-y-un-conjunto">2. Elegir entre una persona y un conjunto</a>
+          <a href="#escribir-condiciones-con-doble-guion-bajo">3. Escribir condiciones con doble guion bajo</a>
+          <a href="#ordenar-y-limitar-los-resultados">4. Ordenar y limitar los resultados</a>
+          <a href="#crear-un-registro-de-practica">5. Crear un registro de práctica</a>
+          <a href="#actualizar-con-save-o-update">6. Actualizar con <code>save()</code> o <code>update()</code></a>
+          <a href="#borrar-la-fila-de-practica">7. Borrar la fila de práctica</a>
+          <a href="#referencia-rapida-de-escritura">8. Referencia rápida de escritura</a>
+          <a href="#ponlo-en-practica">9. Ponlo en práctica</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>Consultas I: consultas básicas con Django</h1>
+          <p>QuerySet, filtros, orden, límites y operaciones de escritura con el ORM de Django.</p>
+        </header>
+<section class="lesson-section" id="introduccion">
+<h2>Introducción</h2>
+
+<p>En <strong>Modelos II</strong> dimos a la agenda un orden predeterminado y aprendimos a relacionar personas con familias. Ahora vamos a consultar las personas con el ORM de Django y a practicar cómo crear, actualizar y borrar una fila. El ORM traduce estas operaciones de Python al SQL de la base de datos configurada.</p>
+
+</section>
+
+<section class="lesson-section" id="preparar-la-agenda-de-prueba">
+<h2>1. Preparar la agenda de prueba</h2>
+
+<p>Usa la aplicación <code>contactos</code> de las dos lecciones anteriores, con sus migraciones ya aplicadas. Abre la shell desde la carpeta que contiene <code>manage.py</code>.</p>
+
+<pre class="code-block"><code class="language-bash">python3 manage.py shell</code></pre>
+
+<p>Si tu entorno ejecuta Django con <code>python</code>, usa <code>python manage.py shell</code>. En la shell, importa <code>Person</code> y crea los registros ficticios que falten. <code>get_or_create()</code> conserva los datos de las filas que ya existen.</p>
+
+<pre class="code-block"><code class="language-python">from contactos.models import Person
+
+datos = [
+    (&quot;Clara&quot;, &quot;Vega&quot;, 29, &quot;DEMO0001A&quot;),
+    (&quot;Alba&quot;, &quot;Pardo&quot;, 34, &quot;DEMO0002B&quot;),
+    (&quot;Nicolás&quot;, &quot;Molina&quot;, 18, &quot;DEMO0003C&quot;),
+]
+
+for nombre, apellido, edad, dni in datos:
+    Person.objects.get_or_create(
+        dni=dni,
+        defaults={&quot;first_name&quot;: nombre, &quot;last_name&quot;: apellido, &quot;age&quot;: edad},
+    )
+
+agenda = Person.objects.filter(dni__in=[dni for _, _, _, dni in datos])</code></pre>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Nombre</th><th scope="col">Apellido</th><th scope="col">Edad</th><th scope="col">DNI de prueba</th></tr></thead>
+<tbody>
+<tr><td>Clara</td><td>Vega</td><td>29</td><td><code>DEMO0001A</code></td></tr>
+<tr><td>Alba</td><td>Pardo</td><td>34</td><td><code>DEMO0002B</code></td></tr>
+<tr><td>Nicolás</td><td>Molina</td><td>18</td><td><code>DEMO0003C</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Los resultados de la lección suponen que estos datos conservan esos valores. <code>dni__in</code> limita <code>agenda</code> a esos tres identificadores, incluso si hay más personas en la base. Al cerrar la shell tendrás que recrear las variables que necesites. Los datos guardados seguirán en SQLite.</p>
+
+</section>
+
+<section class="lesson-section" id="elegir-entre-una-persona-y-un-conjunto">
+<h2>2. Elegir entre una persona y un conjunto</h2>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Método</th><th scope="col">Cuándo usarlo</th><th scope="col">Qué devuelve</th></tr></thead>
+<tbody>
+<tr><td><code>all()</code></td><td>Quieres todas las filas del conjunto de partida. En <code>Person.objects</code> son todas las personas.</td><td>Un <code>QuerySet</code>.</td></tr>
+<tr><td><code>get()</code></td><td>Esperas exactamente una coincidencia.</td><td>Una instancia. Si hay cero o varias, lanza una excepción.</td></tr>
+<tr><td><code>filter()</code></td><td>Quieres conservar los registros que cumplen una condición.</td><td>Un <code>QuerySet</code>, que puede estar vacío.</td></tr>
+<tr><td><code>exclude()</code></td><td>Quieres omitir los registros que cumplen una condición.</td><td>Un <code>QuerySet</code> con las demás filas.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Un <code>QuerySet</code> representa una consulta que puedes seguir afinando. Django normalmente espera a que necesites los resultados, por ejemplo al recorrerlos con <code>for</code>. Como en Modelos II, <code>print(persona)</code> utiliza <code>__str__</code>. <a href="https://docs.djangoproject.com/en/6.1/ref/models/querysets/#when-querysets-are-evaluated">Cuándo se evalúa un QuerySet</a></p>
+
+<pre class="code-block"><code class="language-python">for persona in agenda.all():
+    print(persona)</code></pre>
+
+<p>El orden predeterminado de <code>Person</code> muestra a Nicolás, Clara y Alba, de menor a mayor edad. Para trabajar directamente con Clara, búscala por su DNI único.</p>
+
+<pre class="code-block"><code class="language-python">clara = Person.objects.get(dni=&quot;DEMO0001A&quot;)
+print(clara.first_name)  # Clara
+
+misma_persona = Person.objects.get(pk=clara.pk)</code></pre>
+
+<p><code>pk</code> significa clave principal y en este modelo corresponde a <code>id</code>. Usamos <code>clara.pk</code> porque el identificador real depende de los registros de tu base.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Coincidencias con <code>get()</code></th><th scope="col">Resultado</th></tr></thead>
+<tbody>
+<tr><td>Una</td><td>Devuelve la instancia.</td></tr>
+<tr><td>Ninguna</td><td>Lanza <code>Person.DoesNotExist</code>.</td></tr>
+<tr><td>Más de una</td><td>Lanza <code>Person.MultipleObjectsReturned</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<pre class="code-block"><code class="language-python">con_34 = agenda.filter(age=34)   # Alba
+sin_34 = agenda.exclude(age=34)  # Nicolás y Clara</code></pre>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> <code>filter()</code> sigue devolviendo un <code>QuerySet</code> aunque solo coincida una persona. <code>exclude()</code> cambia la selección, por lo que Alba sigue guardada. <a href="https://docs.djangoproject.com/en/6.1/ref/models/querysets/">Referencia de QuerySet</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="escribir-condiciones-con-doble-guion-bajo">
+<h2>3. Escribir condiciones con doble guion bajo</h2>
+
+<p><code>age=29</code> busca una edad exacta. Para expresar otra condición, añade el operador con <code>__</code>. El guion bajo de <code>first_name</code> forma parte del nombre del campo, mientras que los dos de <code>first_name__icontains</code> separan el campo de la búsqueda.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Condición</th><th scope="col">Significado</th><th scope="col">Resultado en <code>agenda</code></th></tr></thead>
+<tbody>
+<tr><td><code>age__lt=29</code></td><td>Menor de 29.</td><td>Nicolás.</td></tr>
+<tr><td><code>age__lte=29</code></td><td>Menor o igual que 29.</td><td>Nicolás y Clara.</td></tr>
+<tr><td><code>age__gt=29</code></td><td>Mayor de 29.</td><td>Alba.</td></tr>
+<tr><td><code>age__gte=29</code></td><td>Mayor o igual que 29.</td><td>Clara y Alba.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Al pasar varias condiciones a <code>filter()</code>, deben cumplirse todas. Aquí buscamos una edad de 18 o más y el apellido Vega.</p>
+
+<pre class="code-block"><code class="language-python">vega_adultos = agenda.filter(age__gte=18, last_name=&quot;Vega&quot;)
+print([persona.first_name for persona in vega_adultos])  # ['Clara']</code></pre>
+
+<p>Para texto, <code>contains</code> busca un fragmento e <code>icontains</code> pide ignorar mayúsculas y minúsculas.</p>
+
+<pre class="code-block"><code class="language-python">coincidencias = agenda.filter(first_name__icontains=&quot;LAR&quot;)
+print([persona.first_name for persona in coincidencias])  # ['Clara']</code></pre>
+
+<blockquote class="lesson-note lesson-note--warning"><strong>Atención.</strong> En SQLite, <code>contains</code> también ignora las mayúsculas y minúsculas para letras ASCII. Las comparaciones con otros caracteres, como letras con tilde, tienen limitaciones. <a href="https://docs.djangoproject.com/en/6.1/ref/models/querysets/#contains">Búsquedas de texto con QuerySet</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="ordenar-y-limitar-los-resultados">
+<h2>4. Ordenar y limitar los resultados</h2>
+
+<p>En Modelos II definimos <code>ordering = [&quot;age&quot;, &quot;id&quot;]</code>. Puedes elegir otro orden para una consulta con <code>order_by()</code>. El signo menos indica orden descendente y <code>id</code> resuelve los empates de edad.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Consulta</th><th scope="col">Resultado en <code>agenda</code></th></tr></thead>
+<tbody>
+<tr><td><code>agenda.order_by(&quot;-age&quot;, &quot;id&quot;)</code></td><td>Un <code>QuerySet</code> que empieza por Alba, seguida por Clara y Nicolás.</td></tr>
+<tr><td><code>agenda.order_by(&quot;age&quot;, &quot;id&quot;)[:2]</code></td><td>Un <code>QuerySet</code> limitado a Nicolás y Clara.</td></tr>
+<tr><td><code>agenda.order_by(&quot;age&quot;, &quot;id&quot;).first()</code></td><td>La instancia de Nicolás.</td></tr>
+<tr><td><code>agenda.order_by(&quot;age&quot;, &quot;id&quot;).last()</code></td><td>La instancia de Alba.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Si el conjunto está vacío, <code>first()</code> y <code>last()</code> devuelven <code>None</code>. Por su parte, <code>[:2]</code> sobre una consulta nueva limita los resultados a dos. Si el mismo <code>QuerySet</code> ya está evaluado, el corte devuelve una lista.</p>
+
+<pre class="code-block"><code class="language-python">mayores = agenda.filter(age__gte=18).order_by(&quot;-age&quot;, &quot;id&quot;)[:1]
+print([persona.first_name for persona in mayores])  # ['Alba']</code></pre>
+
+<p>Primero seleccionamos las personas de 18 o más, las ordenamos por edad descendente y nos quedamos con un resultado como máximo. <code>mayores</code> sigue siendo un <code>QuerySet</code>.</p>
+
+</section>
+
+<section class="lesson-section" id="crear-un-registro-de-practica">
+<h2>5. Crear un registro de práctica</h2>
+
+<p>En los tres apartados siguientes crearás, actualizarás y borrarás el mismo registro ficticio. Ejecútalos en orden en la misma shell y conserva la variable <code>ines</code>.</p>
+
+<pre class="code-block"><code class="language-python">ines = Person.objects.create(
+    first_name=&quot;Inés&quot;,
+    last_name=&quot;Soto&quot;,
+    age=28,
+    dni=&quot;DEMO0004D&quot;,
+)</code></pre>
+
+<p><code>create()</code> guarda la fila y devuelve la instancia. Si el DNI de prueba ya existe, la restricción <code>unique=True</code> provocará un <code>IntegrityError</code>. El campo <code>families</code> se gestiona después de guardar la persona, como hicimos con <code>families.add()</code> en Modelos II.</p>
+
+</section>
+
+<section class="lesson-section" id="actualizar-con-save-o-update">
+<h2>6. Actualizar con <code>save()</code> o <code>update()</code></h2>
+
+<p>Cambia primero la edad en la instancia. Hasta llamar a <code>save()</code>, el atributo cambia en memoria y la edad en SQLite sigue siendo 28. <code>update_fields</code> limita el guardado al campo <code>age</code>.</p>
+
+<pre class="code-block"><code class="language-python">ines.age = 29
+ines.save(update_fields=[&quot;age&quot;])</code></pre>
+
+<p><code>save()</code> devuelve <code>None</code>. Conserva la variable <code>ines</code> para seguir trabajando con la instancia. También puedes actualizar directamente las filas que coincidan con un filtro.</p>
+
+<pre class="code-block"><code class="language-python">filas = Person.objects.filter(pk=ines.pk).update(age=30)
+print(filas)  # 1
+print(ines.age)  # 29
+
+ines.refresh_from_db()
+print(ines.age)  # 30</code></pre>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> <code>update()</code> actúa sobre todas las filas del filtro sin llamar al <code>save()</code> de cada instancia. Devuelve cuántas filas coincidieron, incluso si alguna ya tenía el valor indicado. <code>refresh_from_db()</code> vuelve a cargar la instancia que tenías en memoria. <a href="https://docs.djangoproject.com/en/6.1/ref/models/querysets/#update">Actualizar filas con QuerySet</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="borrar-la-fila-de-practica">
+<h2>7. Borrar la fila de práctica</h2>
+
+<p>Guarda el identificador antes del borrado y comprueba qué persona estás eliminando. El ejemplo utiliza la instancia de Inés que acabas de crear.</p>
+
+<pre class="code-block"><code class="language-python">pk_ines = ines.pk
+print(ines.first_name, ines.dni)  # Inés DEMO0004D
+
+total, desglose = ines.delete()
+print(Person.objects.filter(pk=pk_ines).exists())  # False</code></pre>
+
+<p>Como alternativa al borrado de la instancia, podrías llamar a <code>Person.objects.filter(pk=pk_ines).delete()</code> en el mismo punto. Al borrar un <code>QuerySet</code>, Django elimina todos sus resultados. Comprueba el filtro antes de usarlo, especialmente si el campo admite valores repetidos. <code>delete()</code> devuelve el total de objetos borrados y un desglose por modelo que puede incluir filas relacionadas. <a href="https://docs.djangoproject.com/en/6.1/topics/db/queries/#deleting-objects">Borrar objetos en Django</a></p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Operación sobre relaciones</th><th scope="col">Qué se elimina</th></tr></thead>
+<tbody>
+<tr><td>Borrar una familia referenciada por <code>ForeignKey(..., on_delete=models.CASCADE)</code>.</td><td>La familia y las personas que la referencian mediante ese campo.</td></tr>
+<tr><td>Borrar una familia vinculada por <code>ManyToManyField</code>.</td><td>La familia y sus vínculos. Las personas permanecen.</td></tr>
+<tr><td>Ejecutar <code>clara.families.clear()</code>.</td><td>Todos los vínculos familiares de Clara. La persona y las familias permanecen.</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section class="lesson-section" id="referencia-rapida-de-escritura">
+<h2>8. Referencia rápida de escritura</h2>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Operación</th><th scope="col">Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>create()</code></td><td>La instancia nueva guardada.</td></tr>
+<tr><td><code>save()</code></td><td><code>None</code>.</td></tr>
+<tr><td><code>update()</code></td><td>El número de filas que coincidieron con el filtro.</td></tr>
+<tr><td><code>delete()</code></td><td>Una tupla con el total de objetos borrados y el desglose por modelo.</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section class="lesson-section" id="ponlo-en-practica">
+<h2>9. Ponlo en práctica</h2>
+
+<p>Busca en <code>agenda</code> la persona más joven que tenga al menos 29 años. Usa un filtro y un orden explícito. Predice qué nombre saldrá y si recibirás una instancia o un <code>QuerySet</code>.</p>
+
+<details class="lesson-note lesson-note--example">
+
+<summary>Ver solución</summary>
+
+<pre class="code-block"><code class="language-python">persona = agenda.filter(age__gte=29).order_by(&quot;age&quot;, &quot;id&quot;).first()
+print(persona.first_name if persona is not None else &quot;Sin coincidencias&quot;)</code></pre>
+
+<p>La respuesta es Clara. Tanto Clara como Alba superan o igualan el límite, pero Clara aparece primero al ordenar de menor a mayor. <code>first()</code> devuelve una instancia cuando hay coincidencia. Con <code>[:1]</code> obtendrías un <code>QuerySet</code> al construir la consulta.</p>
+
+</details>
+
+</section>
+<nav aria-label="Lecciones de Django"><a class="lesson-index__link" href="./modelos-relaciones-meta.html"><strong>← Lección anterior</strong><span>Modelos II: relaciones, __str__ y Meta</span></a></nav>
+        <footer class="lesson-footer">Cuaderno Digital · Python · Django</footer>
+      </main>
+    </div>
+  </body>
+</html>
