@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Consultas sobre relaciones, agregaciones, objetos Q, managers y precarga en Django." />
+    <title>Consultas II: relaciones y consultas avanzadas | Cuaderno Digital</title>
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Django</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de la lección">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#preparar-la-agenda-de-prueba">1. Preparar la agenda de prueba</a>
+          <a href="#consultar-una-relacion-en-ambos-sentidos">2. Consultar una relación en ambos sentidos</a>
+          <a href="#calcular-un-resumen-del-conjunto">3. Calcular un resumen del conjunto</a>
+          <a href="#calcular-un-resultado-por-familia">4. Calcular un resultado por familia</a>
+          <a href="#combinar-condiciones-con-q">5. Combinar condiciones con <code>Q</code></a>
+          <a href="#reutilizar-filtros-con-un-manager">6. Reutilizar filtros con un manager</a>
+          <a href="#precargar-relaciones-para-evitar-n-1">7. Precargar relaciones para evitar N + 1</a>
+          <a href="#ponlo-en-practica">8. Ponlo en práctica</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>Consultas II: relaciones y consultas avanzadas</h1>
+          <p>Consultas sobre relaciones, agregaciones, objetos Q, managers y precarga en Django.</p>
+        </header>
+<section class="lesson-section" id="introduccion">
+<h2>Introducción</h2>
+
+<p>En <strong>Consultas I</strong> filtramos y ordenamos personas. Ahora usaremos esas mismas consultas para recorrer familias, calcular recuentos y medias, combinar condiciones y evitar consultas repetidas. Seguimos con la agenda ficticia de <strong>Modelos II</strong> y su relación <code>Person.families</code> de muchos a muchos.</p>
+
+</section>
+
+<section class="lesson-section" id="preparar-la-agenda-de-prueba">
+<h2>1. Preparar la agenda de prueba</h2>
+
+<p>Abre la shell con <code>python3 manage.py shell</code> desde la carpeta que contiene <code>manage.py</code>. Si tu entorno usa <code>python</code>, ejecuta <code>python manage.py shell</code>. Necesitas la aplicación <code>contactos</code> con las migraciones de Modelos II aplicadas.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Persona</th><th scope="col">Edad</th><th scope="col">DNI de prueba</th><th scope="col">Familias del ejemplo</th></tr></thead>
+<tbody>
+<tr><td>Clara Vega</td><td>29</td><td><code>DEMO0001A</code></td><td>Casa Lirio y Casa Olmo</td></tr>
+<tr><td>Alba Pardo</td><td>34</td><td><code>DEMO0002B</code></td><td>Casa Lirio</td></tr>
+<tr><td>Nicolás Molina</td><td>18</td><td><code>DEMO0003C</code></td><td>Casa Olmo</td></tr>
+<tr><td>Vera Sol</td><td>16</td><td><code>DEMO0005E</code></td><td>Casa Lirio</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Recupera los registros existentes y crea los que falten. Usamos el DNI de prueba de cada persona para que las consultas funcionen con cualquier clave principal. Los resultados suponen que estos registros conservan los datos de la tabla.</p>
+
+<pre class="code-block"><code class="language-python">from contactos.models import Family, Person
+from django.db.models import Avg, Count, Max, Min, Q, Sum
+
+datos = [
+    (&quot;Clara&quot;, &quot;Vega&quot;, 29, &quot;DEMO0001A&quot;),
+    (&quot;Alba&quot;, &quot;Pardo&quot;, 34, &quot;DEMO0002B&quot;),
+    (&quot;Nicolás&quot;, &quot;Molina&quot;, 18, &quot;DEMO0003C&quot;),
+    (&quot;Vera&quot;, &quot;Sol&quot;, 16, &quot;DEMO0005E&quot;),
+]
+
+personas_demo = {}
+for nombre, apellido, edad, dni in datos:
+    persona, _ = Person.objects.get_or_create(
+        dni=dni,
+        defaults={&quot;first_name&quot;: nombre, &quot;last_name&quot;: apellido, &quot;age&quot;: edad},
+    )
+    personas_demo[dni] = persona
+
+clara = personas_demo[&quot;DEMO0001A&quot;]
+alba = personas_demo[&quot;DEMO0002B&quot;]
+nicolas = personas_demo[&quot;DEMO0003C&quot;]
+vera = personas_demo[&quot;DEMO0005E&quot;]
+
+lirio, _ = Family.objects.get_or_create(name=&quot;Casa Lirio&quot;)
+olmo, _ = Family.objects.get_or_create(name=&quot;Casa Olmo&quot;)
+
+clara.families.add(lirio, olmo)
+alba.families.add(lirio)
+nicolas.families.add(olmo)
+vera.families.add(lirio)
+
+dnis_demo = list(personas_demo)
+agenda = Person.objects.filter(dni__in=dnis_demo)
+familias_demo = Family.objects.filter(pk__in=[lirio.pk, olmo.pk])</code></pre>
+
+<p><code>add()</code> conserva los vínculos que ya existen. Las salidas mostradas parten de los vínculos de esta práctica. Si has añadido otros vínculos entre estos registros, los resultados pueden cambiar.</p>
+
+</section>
+
+<section class="lesson-section" id="consultar-una-relacion-en-ambos-sentidos">
+<h2>2. Consultar una relación en ambos sentidos</h2>
+
+<p>Desde <code>Person</code>, <code>families</code> da acceso a los objetos <code>Family</code>. Desde <code>Family</code>, usamos <code>members</code>, el nombre que declaramos en <code>related_name</code> en Modelos II. Como los dos lados de esta relación admiten varios objetos, en ambos puedes usar <code>.all()</code> y <code>.filter()</code>.</p>
+
+<pre class="code-block"><code class="language-python">nombres_familias = clara.families.order_by(&quot;name&quot;).values_list(&quot;name&quot;, flat=True)
+miembros_olmo = olmo.members.filter(dni__in=dnis_demo)
+
+print(list(nombres_familias))  # ['Casa Lirio', 'Casa Olmo']
+print([persona.first_name for persona in miembros_olmo])  # ['Nicolás', 'Clara']</code></pre>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Relación</th><th scope="col">Desde la instancia que declara el campo</th><th scope="col">Desde la instancia relacionada</th></tr></thead>
+<tbody>
+<tr><td><code>ForeignKey</code></td><td>Un objeto, o <code>None</code> si el campo admite nulos y está vacío.</td><td>Un gestor para recorrer los objetos que la referencian.</td></tr>
+<tr><td><code>ManyToManyField</code></td><td>Un gestor para recorrer los objetos vinculados.</td><td>Otro gestor para recorrer los objetos del lado inverso.</td></tr>
+<tr><td><code>OneToOneField</code></td><td>Un objeto, o <code>None</code> si el campo admite nulos y está vacío.</td><td>Un objeto. Si no existe, el acceso inverso lanza <code>RelatedObjectDoesNotExist</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Para filtrar por un dato relacionado, usa el doble guion bajo para recorrer el campo. Lee <code>families__name</code> como «sigue <code>families</code> y comprueba <code>name</code>».</p>
+
+<pre class="code-block"><code class="language-python">personas_olmo = agenda.filter(families__name=&quot;Casa Olmo&quot;)
+print([persona.first_name for persona in personas_olmo])  # ['Nicolás', 'Clara']</code></pre>
+
+<blockquote class="lesson-note lesson-note--warning"><strong>Atención.</strong> Si al mostrar un <code>QuerySet</code> aparece un error dentro de <code>__str__()</code>, revisa el método y el tipo de relación. Por ejemplo, llamar a <code>.all()</code> sobre la instancia que devuelve una <code>ForeignKey</code> provoca un <code>AttributeError</code>. El <code>__str__()</code> de nuestra agenda usa los campos de la propia persona. Si editas el método, vuelve a abrir la shell para cargar el código nuevo. <a href="https://docs.djangoproject.com/en/6.1/topics/db/models/#relationships">Relaciones entre modelos</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="calcular-un-resumen-del-conjunto">
+<h2>3. Calcular un resumen del conjunto</h2>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Si necesitas…</th><th scope="col">Usa…</th><th scope="col">Qué devuelve</th></tr></thead>
+<tbody>
+<tr><td>Contar las personas del conjunto.</td><td><code>count()</code></td><td>Un entero.</td></tr>
+<tr><td>Calcular la media u otro resumen de todas las personas.</td><td><code>aggregate()</code></td><td>Un diccionario con los resultados.</td></tr>
+<tr><td>Calcular un resultado por cada familia.</td><td><code>annotate()</code></td><td>Un <code>QuerySet</code> con atributos calculados.</td></tr>
+</tbody>
+</table>
+</div>
+
+<pre class="code-block"><code class="language-python">print(agenda.count())  # 4
+
+resumen = agenda.aggregate(
+    edad_media=Avg(&quot;age&quot;),
+    suma_edades=Sum(&quot;age&quot;),
+    edad_minima=Min(&quot;age&quot;),
+    edad_maxima=Max(&quot;age&quot;),
+)
+print(resumen)</code></pre>
+
+<p>Los cuatro registros suman 97 años. La media es <code>97 / 4 = 24.25</code>, la mínima es 16 y la máxima es 34. Al nombrar el cálculo <code>edad_media</code>, puedes leerlo con <code>resumen[&quot;edad_media&quot;]</code>. Si escribes <code>agenda.aggregate(Avg(&quot;age&quot;))</code>, Django genera la clave <code>age__avg</code>.</p>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> En un conjunto vacío, <code>count()</code> y <code>Count</code> dan <code>0</code>. Sin un valor alternativo configurado, <code>Avg</code>, <code>Sum</code>, <code>Min</code> y <code>Max</code> dan <code>None</code> para ese cálculo. <a href="https://docs.djangoproject.com/en/6.1/topics/db/aggregation/">Agregaciones en Django</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="calcular-un-resultado-por-familia">
+<h2>4. Calcular un resultado por familia</h2>
+
+<p>Con <code>annotate()</code> seguimos obteniendo objetos <code>Family</code>. Cada uno lleva los atributos calculados de esa consulta. Aquí restringimos recuento y media a las personas de prueba para que otras filas de la agenda queden fuera del cálculo.</p>
+
+<pre class="code-block"><code class="language-python">miembros_demo = Q(members__dni__in=dnis_demo)
+
+familias = familias_demo.annotate(
+    num_personas=Count(&quot;members&quot;, filter=miembros_demo),
+    edad_media=Avg(&quot;members__age&quot;, filter=miembros_demo),
+).order_by(&quot;name&quot;)
+
+for familia in familias:
+    print(familia.name, familia.num_personas, round(familia.edad_media, 2))</code></pre>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Familia</th><th scope="col">Personas</th><th scope="col">Edad media</th></tr></thead>
+<tbody>
+<tr><td>Casa Lirio</td><td>3</td><td><code>(29 + 34 + 16) / 3</code>, aproximadamente <code>26.33</code>.</td></tr>
+<tr><td>Casa Olmo</td><td>2</td><td><code>(29 + 18) / 2</code>, es decir, <code>23.5</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Clara cuenta en las dos familias. Por eso sumar los recuentos de cada familia da cinco vínculos, mientras que <code>agenda.count()</code> da cuatro personas. <code>num_personas</code> y <code>edad_media</code> pertenecen al resultado de la consulta. La tabla de familias conserva su estructura. <a href="https://docs.djangoproject.com/en/6.1/topics/db/aggregation/#joins-and-aggregates">Agregaciones sobre relaciones</a></p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Escritura</th><th scope="col">Qué hace el doble guion bajo</th></tr></thead>
+<tbody>
+<tr><td><code>age__gte=18</code></td><td>Separa el campo de la comparación.</td></tr>
+<tr><td><code>&quot;members__age&quot;</code></td><td>Recorre <code>members</code> hasta el campo <code>age</code>.</td></tr>
+<tr><td><code>&quot;age__avg&quot;</code></td><td>Forma parte de la clave que Django genera para una agregación sin alias.</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section class="lesson-section" id="combinar-condiciones-con-q">
+<h2>5. Combinar condiciones con <code>Q</code></h2>
+
+<p>Con <code>Q</code> podemos escribir «una condición u otra» y agrupar expresiones. El símbolo <code>|</code> representa OR, <code>&amp;</code> representa AND y <code>~</code> niega una condición. Usa esos operadores con los objetos <code>Q</code> para construir la consulta. <a href="https://docs.djangoproject.com/en/6.1/topics/db/queries/#complex-lookups-with-q-objects">Consultas complejas con Q</a></p>
+
+<pre class="code-block"><code class="language-python">desde_29 = Q(age__gte=29)
+de_casa_olmo = Q(families__name=&quot;Casa Olmo&quot;)
+
+alternativas = agenda.filter(desde_29 | de_casa_olmo).distinct()
+ambas = agenda.filter(desde_29 &amp; de_casa_olmo)
+
+print([persona.first_name for persona in alternativas])  # ['Nicolás', 'Clara', 'Alba']
+print([persona.first_name for persona in ambas])         # ['Clara']</code></pre>
+
+<p>En el OR, Nicolás entra por su familia y Alba por su edad. Clara cumple las dos condiciones. Vera queda fuera. Como la consulta atraviesa una relación de muchos a muchos, puede producir varias filas de Clara al unir sus familias. <code>distinct()</code> evita repetirla en el resultado.</p>
+
+<p>También puedes agrupar las condiciones. Esta consulta selecciona a las personas de Casa Lirio con 29 años o más y añade a Vera como excepción.</p>
+
+<pre class="code-block"><code class="language-python">de_casa_lirio = Q(families__name=&quot;Casa Lirio&quot;)
+es_vera = Q(dni=&quot;DEMO0005E&quot;)
+
+seleccion = agenda.filter((desde_29 &amp; de_casa_lirio) | es_vera).distinct()
+print([persona.first_name for persona in seleccion])  # ['Vera', 'Clara', 'Alba']</code></pre>
+
+</section>
+
+<section class="lesson-section" id="reutilizar-filtros-con-un-manager">
+<h2>6. Reutilizar filtros con un manager</h2>
+
+<p>Un manager ofrece operaciones sobre el conjunto de un modelo. Si repites un filtro en varias partes de la aplicación, puedes darle nombre mediante un método. Guardaremos el filtro de personas de 18 o más años en <code>adults()</code> y su complemento en <code>minors()</code>.</p>
+
+<p>En <code>contactos/models.py</code>, declara esta clase antes de <code>Person</code> y después de la importación de <code>models</code>.</p>
+
+<pre class="code-block"><code class="language-python">class PersonManager(models.Manager):
+    def adults(self):
+        return self.filter(age__gte=18)
+
+    def minors(self):
+        return self.filter(age__lt=18)</code></pre>
+
+<p>Dentro de <code>Person</code>, añade <code>objects = PersonManager()</code> al mismo nivel que los campos. Conserva los campos, el método <code>__str__()</code> y la clase <code>Meta</code> que ya tienes.</p>
+
+<p>Guarda, vuelve a abrir la shell e importa el modelo de nuevo. Recupera también <code>dnis_demo</code> con el bloque de preparación del apartado 1 antes de ejecutar el siguiente ejemplo.</p>
+
+<pre class="code-block"><code class="language-python">adultos = Person.objects.adults().filter(dni__in=dnis_demo)
+menores = Person.objects.minors().filter(dni__in=dnis_demo)
+
+print([persona.first_name for persona in adultos])  # ['Nicolás', 'Clara', 'Alba']
+print([persona.first_name for persona in menores])  # ['Vera']</code></pre>
+
+<p>Nicolás entra en <code>adults()</code> porque <code>gte</code> incluye el límite de 18 años. <code>Person.objects.all()</code> conserva la consulta habitual. Los dos métodos solo filtran cuando se llaman. <a href="https://docs.djangoproject.com/en/6.1/topics/db/managers/#adding-extra-manager-methods">Métodos de un manager en Django</a></p>
+
+</section>
+
+<section class="lesson-section" id="precargar-relaciones-para-evitar-n-1">
+<h2>7. Precargar relaciones para evitar N + 1</h2>
+
+<p>Si cargas una lista de personas y consultas <code>persona.families.all()</code> para cada una, Django puede hacer una consulta para la lista y otra por persona. Con cuatro personas serían cinco consultas en ese recorrido. <code>prefetch_related()</code> permite cargar la colección relacionada de todas ellas de una vez.</p>
+
+<pre class="code-block"><code class="language-python">personas = agenda.prefetch_related(&quot;families&quot;)
+
+for persona in personas:
+    nombres = [familia.name for familia in persona.families.all()]
+    print(persona.first_name, nombres)</code></pre>
+
+<p>En este bucle, con resultados y una sola relación precargada, Django hace dos consultas. Una carga las personas y la otra recupera sus familias. Después Django asocia los resultados. El acceso <code>.all()</code> aprovecha lo precargado. Si llamas a <code>.filter()</code> sobre el gestor relacionado dentro del bucle, se ejecutará otra consulta.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Si vas a leer…</th><th scope="col">Método</th><th scope="col">Cómo recupera los datos</th></tr></thead>
+<tbody>
+<tr><td>Las familias de cada persona.</td><td><code>Person.objects.prefetch_related(&quot;families&quot;)</code></td><td>Consultas separadas.</td></tr>
+<tr><td>Los miembros de cada familia.</td><td><code>Family.objects.prefetch_related(&quot;members&quot;)</code></td><td>Consultas separadas.</td></tr>
+<tr><td>La familia única de cada persona en otro modelo con <code>ForeignKey</code> llamado <code>family</code>.</td><td><code>Person.objects.select_related(&quot;family&quot;)</code></td><td>Una consulta con una unión para acceder a <code>persona.family</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> <code>select_related()</code> sirve para relaciones que apuntan a un único objeto, como <code>ForeignKey</code> y <code>OneToOneField</code>. Usa <code>prefetch_related()</code> para las colecciones de esta agenda. <a href="https://docs.djangoproject.com/en/6.1/ref/models/querysets/#prefetch-related">Precarga de relaciones en Django</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="ponlo-en-practica">
+<h2>8. Ponlo en práctica</h2>
+
+<p>Muestra las familias que tienen al menos dos miembros de la práctica. Devuelve cada nombre y su recuento, con la familia más numerosa primero y el nombre como desempate. Decide si necesitas <code>aggregate()</code> o <code>annotate()</code> antes de mirar la solución.</p>
+
+<details class="lesson-note lesson-note--example">
+
+<summary>Ver solución</summary>
+
+<pre class="code-block"><code class="language-python">recuento = familias_demo.annotate(
+    num_personas=Count(&quot;members&quot;, filter=Q(members__dni__in=dnis_demo)),
+).filter(num_personas__gte=2).order_by(&quot;-num_personas&quot;, &quot;name&quot;)
+
+for familia in recuento:
+    print(familia.name, familia.num_personas)</code></pre>
+
+<p>El resultado es <code>Casa Lirio 3</code> seguido de <code>Casa Olmo 2</code>. <code>annotate()</code> permite calcular un recuento para cada familia y luego filtrar por ese atributo.</p>
+
+</details>
+
+</section>
+<nav aria-label="Lecciones de Django"><a class="lesson-index__link" href="./consultas-basicas.html"><strong>← Lección anterior</strong><span>Consultas I: consultas básicas con Django</span></a></nav>
+        <footer class="lesson-footer">Cuaderno Digital · Python · Django</footer>
+      </main>
+    </div>
+  </body>
+</html>
