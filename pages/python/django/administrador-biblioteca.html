@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Configura listados, filtros y formularios del administrador con una biblioteca de ejemplo." />
+    <title>El administrador de Django: gestionar una biblioteca | Cuaderno Digital</title>
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Django</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de la lección">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#preparar-el-proyecto-de-biblioteca">1. Preparar el proyecto de biblioteca</a>
+          <a href="#definir-los-modelos-de-la-biblioteca">2. Definir los modelos de la biblioteca</a>
+          <a href="#registrar-un-modelo-y-entrar-en-el-administrador">3. Registrar un modelo y entrar en el administrador</a>
+          <a href="#configurar-listados-busqueda-y-filtros">4. Configurar listados, búsqueda y filtros</a>
+          <a href="#entender-los-controles-del-formulario">5. Entender los controles del formulario</a>
+          <a href="#editar-libros-desde-su-editorial">6. Editar libros desde su editorial</a>
+          <a href="#ponlo-en-practica">7. Ponlo en práctica</a>
+          <a href="#para-consultar-separar-modelos-en-archivos">8. Para consultar: separar modelos en archivos</a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>El administrador de Django: gestionar una biblioteca</h1>
+          <p>Configura listados, filtros y formularios del administrador con una biblioteca de ejemplo.</p>
+        </header>
+<section class="lesson-section" id="introduccion">
+<h2>Introducción</h2>
+
+<p>En las lecciones anteriores consultamos y editamos registros desde la shell. Ahora vamos a gestionar una biblioteca ficticia desde el navegador. Los modelos definen los datos, <code>ModelAdmin</code> organiza cómo se consultan y editan, y ambas interfaces trabajan con la misma base de datos. <a href="https://docs.djangoproject.com/en/6.1/ref/contrib/admin/">El sitio de administración de Django</a></p>
+
+</section>
+
+<section class="lesson-section" id="preparar-el-proyecto-de-biblioteca">
+<h2>1. Preparar el proyecto de biblioteca</h2>
+
+<p>Esta práctica usa un proyecto independiente de la agenda. Desde una carpeta de trabajo vacía, con Django instalado y el entorno virtual activado, crea <code>libreria</code> y su aplicación <code>coleccion</code>.</p>
+
+<pre class="code-block"><code class="language-bash">python -m django startproject libreria .
+python manage.py startapp coleccion</code></pre>
+
+<p>Si tu entorno ejecuta Django con <code>python3</code>, usa ese comando en toda la lección. Añade <code>&quot;coleccion&quot;</code> a <code>INSTALLED_APPS</code> en <code>libreria/settings.py</code>. Conserva las aplicaciones incluidas en el proyecto inicial, entre ellas <code>django.contrib.admin</code> y <code>django.contrib.auth</code>.</p>
+
+<p>En <code>libreria/urls.py</code>, comprueba que la configuración conserva la ruta del administrador. Un proyecto recién generado ya la incluye.</p>
+
+<pre class="code-block"><code class="language-python">from django.contrib import admin
+from django.urls import path
+
+urlpatterns = [
+    path(&quot;admin/&quot;, admin.site.urls),
+]</code></pre>
+
+</section>
+
+<section class="lesson-section" id="definir-los-modelos-de-la-biblioteca">
+<h2>2. Definir los modelos de la biblioteca</h2>
+
+<p>Coloca estos modelos en <code>coleccion/models.py</code>. Un libro puede tener varios autores y puede quedar sin editorial. Los datos de contacto y las fechas son opcionales para poder preparar el catálogo con pocos datos.</p>
+
+<pre class="code-block"><code class="language-python">from django.db import models
+
+
+class Autor(models.Model):
+    nombre = models.CharField(max_length=80)
+    apellido = models.CharField(max_length=80)
+    fecha_nacimiento = models.DateField(blank=True, null=True)
+    email = models.EmailField(blank=True)
+
+    def __str__(self):
+        return f&quot;{self.nombre} {self.apellido}&quot;
+
+
+class Editorial(models.Model):
+    nombre = models.CharField(max_length=120)
+    ciudad = models.CharField(max_length=100, blank=True)
+    telefono = models.CharField(max_length=30, blank=True)
+    email = models.EmailField(blank=True)
+    sitio_web = models.URLField(blank=True)
+    fecha_fundacion = models.DateField(blank=True, null=True)
+
+    class Meta:
+        verbose_name_plural = &quot;editoriales&quot;
+
+    def __str__(self):
+        return self.nombre
+
+
+class Libro(models.Model):
+    LANGUAGE_CHOICES = [
+        (&quot;es&quot;, &quot;Español&quot;),
+        (&quot;en&quot;, &quot;Inglés&quot;),
+    ]
+
+    titulo = models.CharField(&quot;Título&quot;, max_length=150)
+    isbn = models.CharField(&quot;ISBN&quot;, max_length=13, unique=True)
+    fecha_publicacion = models.DateField(&quot;Fecha de publicación&quot;, blank=True, null=True)
+    numero_paginas = models.PositiveIntegerField(&quot;Número de páginas&quot;, blank=True, null=True)
+    idioma = models.CharField(max_length=2, choices=LANGUAGE_CHOICES, default=&quot;es&quot;)
+    is_out_of_stock = models.BooleanField(&quot;Está fuera de stock&quot;, default=False)
+    editorial = models.ForeignKey(
+        Editorial,
+        on_delete=models.CASCADE,
+        blank=True,
+        null=True,
+        related_name=&quot;books&quot;,
+    )
+    autores = models.ManyToManyField(Autor)
+
+    def __str__(self):
+        return self.titulo</code></pre>
+
+<p><code>__str__()</code> permite reconocer los registros en listados y selectores. Al elegir un autor verás, por ejemplo, <strong>Alba Salas</strong>. La editorial se identifica por su nombre y el libro por su título.</p>
+
+<blockquote class="lesson-note lesson-note--warning"><strong>Atención.</strong> En esta práctica, <code>CASCADE</code> hace que Django borre los libros vinculados al eliminar una editorial. Si quisieras conservarlos sin editorial, podrías elegir <code>on_delete=models.SET_NULL</code> junto con <code>null=True</code>. <a href="https://docs.djangoproject.com/en/6.1/ref/models/fields/#django.db.models.ForeignKey.on_delete">Opciones de ForeignKey</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="registrar-un-modelo-y-entrar-en-el-administrador">
+<h2>3. Registrar un modelo y entrar en el administrador</h2>
+
+<p>En <code>coleccion/admin.py</code>, empieza con un registro mínimo para <code>Autor</code>. Django carga ese archivo al iniciar. El decorador <code>@admin.register(Autor)</code> asocia el modelo a su clase <code>ModelAdmin</code>.</p>
+
+<pre class="code-block"><code class="language-python">from django.contrib import admin
+
+from .models import Autor
+
+
+@admin.register(Autor)
+class AutorAdmin(admin.ModelAdmin):
+    pass</code></pre>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> El registro en <code>admin.py</code> habilita el modelo en la interfaz para los usuarios autorizados. Las migraciones preparan su tabla en la base de datos.</blockquote>
+
+<p>Desde la carpeta con <code>manage.py</code>, genera las migraciones de la biblioteca, aplica todas las pendientes, crea un superusuario local e inicia el servidor de desarrollo.</p>
+
+<pre class="code-block"><code class="language-bash">python manage.py makemigrations coleccion
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver</code></pre>
+
+<p>Abre <code>http://127.0.0.1:8000/admin/</code> e inicia sesión con la cuenta que acabas de crear. Es normal que la terminal oculte los caracteres al escribir la contraseña. Ya puedes añadir autores. Las editoriales y los libros de la práctica aparecerán al registrarlos en el apartado 4.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Si aparece…</th><th scope="col">Qué comprobar</th></tr></thead>
+<tbody>
+<tr><td><code>No changes detected in app 'coleccion'</code></td><td>El modelo coincide con su historial de migraciones. <code>python manage.py showmigrations</code> permite ver cuáles se han aplicado.</td></tr>
+<tr><td><code>no such table: auth_user</code> con el usuario estándar</td><td>Aplica todas las migraciones con <code>python manage.py migrate</code> usando la misma base y configuración antes de repetir <code>createsuperuser</code>.</td></tr>
+<tr><td>Falta un modelo en el menú</td><td>Revisa que la aplicación esté instalada, que el modelo esté registrado y que la cuenta tenga permisos.</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section class="lesson-section" id="configurar-listados-busqueda-y-filtros">
+<h2>4. Configurar listados, búsqueda y filtros</h2>
+
+<p>Sustituye el ejemplo mínimo de <code>coleccion/admin.py</code> por el archivo completo. <code>LibroInline</code> va antes de <code>EditorialAdmin</code> porque esa clase lo usa.</p>
+
+<pre class="code-block"><code class="language-python">from django.contrib import admin
+
+from .models import Autor, Editorial, Libro
+
+
+class LibroInline(admin.StackedInline):
+    model = Libro
+    extra = 1
+
+
+@admin.register(Autor)
+class AutorAdmin(admin.ModelAdmin):
+    list_display = (&quot;nombre&quot;, &quot;apellido&quot;, &quot;fecha_nacimiento&quot;, &quot;email&quot;)
+    ordering = (&quot;nombre&quot;, &quot;apellido&quot;)
+
+
+@admin.register(Editorial)
+class EditorialAdmin(admin.ModelAdmin):
+    list_display = (
+        &quot;nombre&quot;,
+        &quot;ciudad&quot;,
+        &quot;telefono&quot;,
+        &quot;email&quot;,
+        &quot;sitio_web&quot;,
+        &quot;fecha_fundacion&quot;,
+    )
+    list_filter = (&quot;fecha_fundacion&quot;,)
+    inlines = [LibroInline]
+
+
+@admin.register(Libro)
+class LibroAdmin(admin.ModelAdmin):
+    list_display = (
+        &quot;titulo&quot;,
+        &quot;isbn&quot;,
+        &quot;fecha_publicacion&quot;,
+        &quot;numero_paginas&quot;,
+        &quot;idioma&quot;,
+        &quot;editorial&quot;,
+        &quot;is_out_of_stock&quot;,
+    )
+    list_filter = (&quot;editorial&quot;, &quot;idioma&quot;)
+    search_fields = (&quot;titulo&quot;, &quot;isbn&quot;, &quot;autores__nombre&quot;, &quot;autores__apellido&quot;)
+    filter_horizontal = (&quot;autores&quot;,)</code></pre>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Opción</th><th scope="col">Qué cambia</th></tr></thead>
+<tbody>
+<tr><td><code>list_display</code></td><td>Las columnas del listado y su posición. La columna <code>editorial</code> muestra el nombre de la editorial y la de stock indica verdadero o falso.</td></tr>
+<tr><td><code>list_filter</code></td><td>Los filtros disponibles. Un campo de fecha ofrece opciones temporales y una relación permite filtrar por registros relacionados.</td></tr>
+<tr><td><code>search_fields</code></td><td>Los campos donde busca el cuadro de búsqueda. <code>autores__apellido</code> sigue la relación <code>autores</code> hasta su campo <code>apellido</code>, como en Consultas II.</td></tr>
+<tr><td><code>ordering</code></td><td>El orden inicial de este listado. <code>AutorAdmin</code> ordena por nombre y apellido. El orden predeterminado del ORM se define en <code>Meta.ordering</code>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>En <code>(&quot;fecha_fundacion&quot;,)</code>, la coma crea una tupla de un elemento. Para ver los cambios en <code>admin.py</code>, guarda el archivo y recarga el administrador. Si cambias una definición en <code>models.py</code>, ejecuta <code>makemigrations</code> para detectar el cambio y aplica cualquier migración generada. <a href="https://docs.djangoproject.com/en/6.1/ref/contrib/admin/#modeladmin-options">Opciones de ModelAdmin</a></p>
+
+</section>
+
+<section class="lesson-section" id="entender-los-controles-del-formulario">
+<h2>5. Entender los controles del formulario</h2>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Modelo o configuración</th><th scope="col">Cómo se refleja en el formulario</th></tr></thead>
+<tbody>
+<tr><td><code>idioma</code> con <code>choices</code></td><td>El selector muestra «Español» o «Inglés». Guarda <code>es</code> o <code>en</code>, respectivamente. <code>default=&quot;es&quot;</code> preselecciona «Español» en un libro nuevo.</td></tr>
+<tr><td><code>is_out_of_stock</code> con <code>BooleanField</code></td><td>La casilla marcada guarda <code>True</code> y la desmarcada guarda <code>False</code>. El valor indica un estado.</td></tr>
+<tr><td><code>editorial</code> con <code>blank=True, null=True</code></td><td>El formulario admite dejar la editorial sin seleccionar y la base registra esa ausencia como <code>NULL</code>.</td></tr>
+<tr><td><code>autores</code> como <code>ManyToManyField</code></td><td>El formulario exige al menos un autor porque el campo no declara <code>blank=True</code>. La tabla intermedia permite varios vínculos por libro.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>filter_horizontal = (&quot;autores&quot;,)</code> muestra dos paneles en el formulario de <code>LibroAdmin</code>. Pasa autores de la lista de disponibles a la de seleccionados y guarda el libro para guardar los vínculos. La selección horizontal se configura por separado si la necesitas también en un inline. <a href="https://docs.djangoproject.com/en/6.1/ref/contrib/admin/#django.contrib.admin.ModelAdmin.filter_horizontal">Selector horizontal de Django</a></p>
+
+<blockquote class="lesson-note lesson-note--warning"><strong>Atención.</strong> Si añades <code>choices</code> a un modelo con datos, revisa los valores anteriores. Una migración que cambia las opciones conserva los valores guardados. Para convertirlos necesitas actualizar los datos aparte. <a href="https://docs.djangoproject.com/en/6.1/ref/models/fields/#choices">Opciones de un campo en Django</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="editar-libros-desde-su-editorial">
+<h2>6. Editar libros desde su editorial</h2>
+
+<p>En <code>EditorialAdmin</code>, <code>inlines = [LibroInline]</code> incorpora formularios de libros dentro de la pantalla de la editorial. Django los vincula mediante <code>Libro.editorial</code>. Por su parte, <code>related_name=&quot;books&quot;</code> permite consultar los libros con <code>editorial.books.all()</code> desde Python.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Clase</th><th scope="col">Presentación</th></tr></thead>
+<tbody>
+<tr><td><code>admin.StackedInline</code></td><td>Los campos de cada libro aparecen en un bloque vertical.</td></tr>
+<tr><td><code>admin.TabularInline</code></td><td>Los campos de cada libro ocupan una fila.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Con <code>extra = 1</code> se muestra inicialmente un formulario vacío. Rellena sus campos obligatorios y guarda la editorial para crear el libro vinculado. Si dejas el formulario extra vacío, Django lo ignora. <a href="https://docs.djangoproject.com/en/6.1/ref/contrib/admin/#inlinemodeladmin-objects">Formularios inline en el administrador</a></p>
+
+</section>
+
+<section class="lesson-section" id="ponlo-en-practica">
+<h2>7. Ponlo en práctica</h2>
+
+<p>Crea los autores <strong>Alba Salas</strong> y <strong>Bruno Vidal</strong>, y las editoriales <strong>Brújula</strong> y <strong>Horizonte</strong>. Desde el listado de libros, añade estas tres fichas. Los códigos de la columna ISBN son identificadores ficticios para el ejercicio.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Libro</th><th scope="col">ISBN de prueba</th><th scope="col">Autores</th><th scope="col">Editorial</th><th scope="col">Idioma</th></tr></thead>
+<tbody>
+<tr><td>El mapa del faro</td><td><code>DEMO-001</code></td><td>Alba Salas y Bruno Vidal</td><td>Brújula</td><td>Español</td></tr>
+<tr><td>The Quiet Harbor</td><td><code>DEMO-002</code></td><td>Alba Salas</td><td>Brújula</td><td>Inglés</td></tr>
+<tr><td>The Lantern Road</td><td><code>DEMO-003</code></td><td>Bruno Vidal</td><td>Horizonte</td><td>Inglés</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Busca <code>Salas</code> sin filtros activos. Después borra la búsqueda y combina <strong>Brújula</strong> e <strong>Inglés</strong>. Por último, abre la ficha de Horizonte y usa su inline para añadir *Cuaderno de mareas*, con <code>DEMO-004</code>, Bruno Vidal e idioma español. Marca la casilla de fuera de stock y comprueba el resultado en el listado general.</p>
+
+<details class="lesson-note lesson-note--example">
+
+<summary>Ver solución</summary>
+
+<p>La búsqueda <code>Salas</code> devuelve *El mapa del faro* y *The Quiet Harbor*. Los filtros <strong>Brújula</strong> e <strong>Inglés</strong>, juntos y con la búsqueda vacía, dejan solo *The Quiet Harbor*. El libro nuevo debe aparecer como parte de <strong>Horizonte</strong> y marcado como fuera de stock. Quita los filtros anteriores para encontrarlo.</p>
+
+</details>
+
+</section>
+
+<section class="lesson-section" id="para-consultar-separar-modelos-en-archivos">
+<h2>8. Para consultar: separar modelos en archivos</h2>
+
+<p>Si la aplicación crece, puedes convertir <code>coleccion/models.py</code> en un paquete <code>coleccion/models/</code> y repartir las clases entre archivos. Expón los modelos en <code>coleccion/models/__init__.py</code> para que <code>admin.py</code> siga importando desde <code>.models</code>.</p>
+
+<pre class="code-block"><code class="language-python">from .autor_model import Autor
+from .editorial_model import Editorial
+from .libro_model import Libro</code></pre>
+
+<p>En <code>libro_model.py</code>, puedes declarar los vínculos usando los nombres <code>&quot;Autor&quot;</code> y <code>&quot;Editorial&quot;</code> como cadenas, ya que las clases pertenecen a la misma aplicación. Django resuelve estas referencias cuando carga los modelos. <code>Editorial</code> ya accede a sus libros mediante <code>books</code> y puede prescindir de importar <code>Libro</code> solo para recorrer esa relación.</p>
+
+<p>Si aparece <code>ImportError: cannot import name ... from partially initialized module</code>, comprueba si dos módulos intentan importarse entre sí mientras se cargan. Puedes romper ese ciclo con referencias por nombre en las relaciones. Mover las clases a otros archivos permite conservar el esquema si Django sigue reconociendo la misma aplicación, los mismos modelos y los mismos campos. <a href="https://docs.djangoproject.com/en/6.1/ref/models/fields/#foreignkey">Referencias diferidas entre modelos</a></p>
+
+</section>
+<nav aria-label="Lecciones de Django"><a class="lesson-index__link" href="./consultas-avanzadas.html"><strong>← Lección anterior</strong><span>Consultas II: relaciones y consultas avanzadas</span></a></nav>
+        <footer class="lesson-footer">Cuaderno Digital · Python · Django</footer>
+      </main>
+    </div>
+  </body>
+</html>
