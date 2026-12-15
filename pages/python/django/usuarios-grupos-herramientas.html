@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Cuentas, permisos, grupos y herramientas de desarrollo para la biblioteca de Django." />
+    <title>Usuarios, grupos y herramientas de Django | Cuaderno Digital</title>
+    <meta name="theme-color" content="#7c3aed" />
+    <script type="module" src="/src/js/main.js"></script>
+  </head>
+  <body>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <a class="lesson-sidebar__back" href="./index.html">← Volver a Django</a>
+        <nav class="lesson-sidebar__nav" aria-label="Índice de la lección">
+          <h2>Índice</h2>
+          <a href="#introduccion">Introducción</a>
+          <a href="#separar-el-acceso-al-admin-de-los-permisos">1. Separar el acceso al admin de los permisos</a>
+          <a href="#crear-cuentas-y-grupos-para-la-biblioteca">2. Crear cuentas y grupos para la biblioteca</a>
+          <a href="#ponlo-en-practica">3. Ponlo en práctica</a>
+          <a href="#descubrir-comandos-del-proyecto">4. Descubrir comandos del proyecto</a>
+          <a href="#elegir-una-libreria-segun-la-tarea">5. Elegir una librería según la tarea</a>
+          <a href="#grappelli-y-la-coma-en-installed-apps">6. Grappelli y la coma en <code>INSTALLED_APPS</code></a>
+        </nav>
+      </aside>
+      <main class="lesson-main">
+        <header class="lesson-hero">
+          <h1>Usuarios, grupos y herramientas de Django</h1>
+          <p>Cuentas, permisos, grupos y herramientas de desarrollo para la biblioteca de Django.</p>
+        </header>
+<section class="lesson-section" id="introduccion">
+<h2>Introducción</h2>
+
+<p>En la biblioteca de la lección anterior entramos con un superusuario. Ahora vamos a crear dos cuentas de prueba con tareas distintas. Una podrá consultar el catálogo y otra podrá editarlo. Después veremos cómo descubrir comandos y cuándo interesa añadir una librería.</p>
+
+</section>
+
+<section class="lesson-section" id="separar-el-acceso-al-admin-de-los-permisos">
+<h2>1. Separar el acceso al admin de los permisos</h2>
+
+<p>La autenticación identifica a quien inicia sesión. Los permisos indican qué operaciones puede realizar. En el administrador predeterminado, la cuenta debe estar activa y marcada como personal para poder entrar. <a href="https://docs.djangoproject.com/en/6.1/ref/contrib/admin/#django.contrib.admin.AdminSite.has_permission">Permiso de acceso al sitio de administración</a></p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Opción</th><th scope="col">Qué controla</th></tr></thead>
+<tbody>
+<tr><td>Activo (<code>is_active</code>)</td><td>Habilita la cuenta para iniciar sesión con la configuración predeterminada.</td></tr>
+<tr><td>Personal (<code>is_staff</code>)</td><td>Permite a una cuenta activa entrar al administrador.</td></tr>
+<tr><td>Superusuario (<code>is_superuser</code>)</td><td>Concede todos los permisos a una cuenta activa con el sistema predeterminado. Para entrar al admin también debe ser personal.</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> Marcar «Personal» permite entrar al administrador. Para que la biblioteca aparezca en el menú, esa cuenta necesita permisos sobre sus modelos registrados.</blockquote>
+
+<p>Django crea cuatro permisos para cada modelo por defecto al aplicar las migraciones. Sobre <code>Libro</code>, sus nombres son estos. <a href="https://docs.djangoproject.com/en/6.1/topics/auth/default/#default-permissions">Permisos predeterminados en Django</a></p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Si necesitas…</th><th scope="col">Permiso de <code>Libro</code></th></tr></thead>
+<tbody>
+<tr><td>Consultar fichas.</td><td><code>view_libro</code></td></tr>
+<tr><td>Crear fichas.</td><td><code>add_libro</code></td></tr>
+<tr><td>Editar fichas existentes.</td><td><code>change_libro</code></td></tr>
+<tr><td>Borrar fichas.</td><td><code>delete_libro</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Para un perfil de solo lectura, asigna <code>view_libro</code> y comprueba sus otros permisos. En el admin predeterminado, <code>change_libro</code> también permite consultar las fichas. <a href="https://docs.djangoproject.com/en/6.1/ref/contrib/admin/#django.contrib.admin.ModelAdmin.has_view_permission">Permiso de consulta en ModelAdmin</a></p>
+
+</section>
+
+<section class="lesson-section" id="crear-cuentas-y-grupos-para-la-biblioteca">
+<h2>2. Crear cuentas y grupos para la biblioteca</h2>
+
+<p>Inicia el servidor de la biblioteca y entra en <code>http://127.0.0.1:8000/admin/</code> con el superusuario de la lección anterior. En <strong>Grupos</strong>, crea los dos perfiles de la tabla. Para seleccionarlos en el formulario, busca los permisos de <code>Libro</code> dentro de la aplicación <code>coleccion</code>.</p>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Grupo</th><th scope="col">Permisos sobre <code>Libro</code></th><th scope="col">Cuentas de prueba</th></tr></thead>
+<tbody>
+<tr><td>Consulta de biblioteca</td><td><code>view_libro</code></td><td>Inés y Marcos</td></tr>
+<tr><td>Edición de libros</td><td><code>view_libro</code> y <code>change_libro</code></td><td>Marcos</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>En <strong>Usuarios</strong>, crea <code>ines_demo</code> y <code>marcos_demo</code> con contraseñas de prueba que elijas tú. Después abre la ficha de cada cuenta, déjala activa, marca «Personal» y asígnale los grupos de la tabla. Mantén la opción de superusuario desmarcada y deja vacíos los permisos directos para poder comprobar qué concede cada grupo.</p>
+
+<blockquote class="lesson-note lesson-note--key"><strong>Idea clave.</strong> Los permisos directos y los de todos los grupos se suman. Una cuenta puede conservar un permiso aunque se lo quites en un grupo, si sigue recibiéndolo por otra vía. <a href="https://docs.djangoproject.com/en/6.1/topics/auth/default/#groups">Grupos en el sistema de autenticación de Django</a></blockquote>
+
+</section>
+
+<section class="lesson-section" id="ponlo-en-practica">
+<h2>3. Ponlo en práctica</h2>
+
+<p>Prueba cada cuenta en una sesión de navegador separada de la del superusuario. Inés debería poder abrir una ficha del catálogo en modo de solo lectura. Marcos debería poder cambiar y guardar un campo como el estado de stock. Comprueba también que las dos cuentas carecen de permisos para añadir o borrar libros.</p>
+
+<p>Ahora vuelve a la sesión del superusuario y quita <code>view_libro</code> únicamente del grupo <strong>Consulta de biblioteca</strong>. Abre otra vez el catálogo con las dos cuentas. Predice quién perderá el acceso y qué pasaría si también quitaras <code>view_libro</code> del grupo <strong>Edición de libros</strong>, dejando su permiso <code>change_libro</code>.</p>
+
+<details class="lesson-note lesson-note--example">
+
+<summary>Ver solución</summary>
+
+<p>Inés pierde el acceso al catálogo porque ya carece de permisos sobre <code>Libro</code>. Marcos conserva la lectura y la edición mediante <strong>Edición de libros</strong>. Si ese grupo se queda únicamente con <code>change_libro</code>, Marcos aún puede consultar los libros en el admin predeterminado. Para devolver la lectura a Inés, restaura <code>view_libro</code> en <strong>Consulta de biblioteca</strong>.</p>
+
+</details>
+
+</section>
+
+<section class="lesson-section" id="descubrir-comandos-del-proyecto">
+<h2>4. Descubrir comandos del proyecto</h2>
+
+<p>Ejecuta estos comandos en la terminal, desde la carpeta que contiene <code>manage.py</code> y con el entorno virtual activado. Si tu entorno utiliza <code>python3</code>, úsalo en lugar de <code>python</code> en los ejemplos.</p>
+
+<pre class="code-block"><code class="language-bash">python manage.py help
+python manage.py help createsuperuser</code></pre>
+
+<p>El primero lista los comandos disponibles. El segundo muestra la ayuda de <code>createsuperuser</code> y sus opciones. <code>manage.py</code> usa la configuración de tu proyecto, por lo que también encontrarás los comandos que aportan sus aplicaciones instaladas. <a href="https://docs.djangoproject.com/en/6.1/ref/django-admin/">Referencia de django-admin y manage.py</a></p>
+
+</section>
+
+<section class="lesson-section" id="elegir-una-libreria-segun-la-tarea">
+<h2>5. Elegir una librería según la tarea</h2>
+
+<div class="lesson-table">
+<table>
+<thead><tr><th scope="col">Tarea</th><th scope="col">Herramienta</th></tr></thead>
+<tbody>
+<tr><td>Personalizar la apariencia y algunos controles del admin.</td><td><a href="https://django-grappelli.readthedocs.io/en/latest/quickstart.html">Django Grappelli</a></td></tr>
+<tr><td>Inspeccionar las consultas SQL de una petición en desarrollo.</td><td><a href="https://django-debug-toolbar.readthedocs.io/en/latest/installation.html">Django Debug Toolbar</a></td></tr>
+<tr><td>Añadir comandos como <code>shell_plus</code>.</td><td><a href="https://django-extensions.readthedocs.io/en/latest/shell_plus.html">django-extensions</a></td></tr>
+<tr><td>Importar o exportar fichas del catálogo desde el admin.</td><td><a href="https://django-import-export.readthedocs.io/en/latest/admin_integration.html">django-import-export</a></td></tr>
+<tr><td>Guardar el historial de los cambios en modelos que hayas configurado.</td><td><a href="https://django-simple-history.readthedocs.io/en/latest/quick_start.html">django-simple-history</a></td></tr>
+<tr><td>Reconocer un tema que puedes encontrar en proyectos antiguos.</td><td><a href="https://github.com/darklow/django-suit">Django Suit</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Antes de añadir una dependencia, ejecuta <code>python -m django --version</code> y consulta la documentación de la versión de la librería que vayas a usar. Si encuentras Django Suit en un proyecto existente, consulta también su licencia.</p>
+
+<h3>Abrir la shell habitual o <code>shell_plus</code></h3>
+
+<p><code>python manage.py shell</code> basta para empezar a consultar <code>Libro</code>. En Django 6.1 la shell integrada ya importa automáticamente los modelos de las aplicaciones instaladas. También puedes importarlo de forma explícita con <code>from coleccion.models import Libro</code>. <a href="https://docs.djangoproject.com/en/6.1/ref/django-admin/#shell">Shell de Django</a></p>
+
+<p><code>shell_plus</code> ofrece controles adicionales sobre esas importaciones. Para probarlo, instala una versión compatible de <code>django-extensions</code> en el entorno virtual, añade <code>&quot;django_extensions&quot;</code> a <code>INSTALLED_APPS</code> y ejecuta lo siguiente. <a href="https://django-extensions.readthedocs.io/en/latest/shell_plus.html">Documentación de shell_plus</a></p>
+
+<pre class="code-block"><code class="language-bash">python manage.py shell_plus</code></pre>
+
+</section>
+
+<section class="lesson-section" id="grappelli-y-la-coma-en-installed-apps">
+<h2>6. Grappelli y la coma en <code>INSTALLED_APPS</code></h2>
+
+<p>Si eliges una versión de Grappelli compatible con tu Django, sigue su guía para instalarla y configurar sus rutas. En <code>settings.py</code>, la entrada <code>&quot;grappelli&quot;</code> va antes de <code>&quot;django.contrib.admin&quot;</code>. Conserva las demás aplicaciones del proyecto. <a href="https://django-grappelli.readthedocs.io/en/latest/quickstart.html">Guía de configuración de Grappelli</a></p>
+
+<pre class="code-block"><code class="language-python">INSTALLED_APPS = [
+    &quot;grappelli&quot;,
+    &quot;django.contrib.admin&quot;,
+    # Aquí siguen las demás aplicaciones del proyecto.
+]</code></pre>
+
+<p>Si omites la coma tras <code>&quot;grappelli&quot;</code>, Python une los dos literales y genera una sola entrada, <code>grappellidjango.contrib.admin</code>. Django intenta importar ese nombre y puede lanzar <code>ModuleNotFoundError</code>. Cuando el mensaje muestre dos nombres de aplicaciones pegados, revisa las comas antes de reinstalar la librería.</p>
+
+</section>
+<nav aria-label="Lecciones de Django"><a class="lesson-index__link" href="./administrador-biblioteca.html"><strong>← Lección anterior</strong><span>El administrador de Django: gestionar una biblioteca</span></a></nav>
+        <footer class="lesson-footer">Cuaderno Digital · Python · Django</footer>
+      </main>
+    </div>
+  </body>
+</html>
